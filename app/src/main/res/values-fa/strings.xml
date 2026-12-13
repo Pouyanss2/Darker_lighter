@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">دارکر لایت</string>
+    <string name="switch_language">English</string>
+    <string name="sec_overlay">لایهٔ کم‌نور (بدون نیاز به ADB)</string>
+    <string name="overlay_switch">فعال‌سازی لایهٔ کم‌نور</string>
+    <string name="dim_label">تیرگی: %1$d٪</string>
+    <string name="warm_label">فیلتر گرم (راحتی چشم): %1$d٪</string>
+    <string name="sec_system">حالت تاریک واقعی (سیستمی)</string>
+    <string name="invert_switch">معکوس‌سازی رنگ‌ها (حالت تاریک)</string>
+    <string name="extra_switch">کم‌نور اضافه (اندروید ۱۲ به بالا)</string>
+    <string name="extra_label">شدت کم‌نور اضافه: %1$d٪</string>
+    <string name="perm_overlay_missing">نمایش روی برنامه‌های دیگر: داده نشده</string>
+    <string name="perm_overlay_ok">نمایش روی برنامه‌های دیگر: داده شده</string>
+    <string name="perm_secure_missing">مجوز تنظیمات سیستم: داده نشده</string>
+    <string name="perm_secure_ok">مجوز تنظیمات سیستم: داده شده</string>
+    <string name="grant_overlay">دادن مجوز نمایش روی برنامه‌ها</string>
+    <string name="adb_title">مرحلهٔ یک‌بارهٔ ADB</string>
+    <string name="adb_help">گزینه‌های برنامه‌نویس، سپس «اشکال‌زدایی USB» و «اشکال‌زدایی USB (تنظیمات امنیتی)» را روشن کنید. گوشی را به کامپیوتر وصل کنید و این دستور را بزنید:</string>
+    <string name="copy">کپی دستور</string>
+    <string name="copied">کپی شد</string>
+    <string name="need_adb">اول دستور ADB پایین را اجرا کنید</string>
+    <string name="need_overlay">«نمایش روی برنامه‌های دیگر» را مجاز کنید و دوباره روشن کنید</string>
+    <string name="notif_title">لایهٔ کم‌نور فعال است</string>
+    <string name="notif_stop">خاموش</string>
+    <string name="tile_label">حالت تاریک</string>
+    <string name="hyper_tip">نکتهٔ HyperOS: صرفه‌جویی باتری را روی «بدون محدودیت» بگذارید، شروع خودکار را روشن کنید و برنامه را در برنامه‌های اخیر قفل کنید.</string>
+</resources>
