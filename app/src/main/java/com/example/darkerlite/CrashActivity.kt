@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.graphics.Typeface
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
@@ -24,7 +25,7 @@ class CrashActivity : Activity() {
         val title = TextView(this).apply { text = "The app crashed / برنامه کرش کرد"; textSize = 20f }
         val tv = TextView(this).apply {
             text = trace; textSize = 11f; typeface = Typeface.MONOSPACE
-            setTextIsSelectable(true); layoutDirection = LAYOUT_DIRECTION_LTR
+            setTextIsSelectable(true); layoutDirection = View.LAYOUT_DIRECTION_LTR
         }
         val sv = ScrollView(this).apply { addView(tv) }
         val copy = Button(this).apply {

@@ -53,7 +53,7 @@ object Nav {
         Intent().setClassName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")
             .putExtra("package_name", c.packageName)
             .putExtra("package_label", c.getString(R.string.app_name)),
-        Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATIONS_SETTINGS),
+        Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
         appDetails(c)
     )
 }
