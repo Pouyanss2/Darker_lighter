@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DarkerLite" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.DarkerLite" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#8AB4FF</item>
+        <item name="colorOnPrimary">#00224D</item>
+        <item name="colorPrimaryContainer">#1F3A6B</item>
+        <item name="colorOnPrimaryContainer">#D8E6FF</item>
+        <item name="colorSecondaryContainer">#2A3550</item>
+        <item name="colorOnSecondaryContainer">#DCE5FF</item>
+        <item name="colorSurface">#0E1116</item>
+        <item name="colorOnSurface">#E6E8EE</item>
+        <item name="colorSurfaceVariant">#262C37</item>
+        <item name="colorOnSurfaceVariant">#A9B0BF</item>
+        <item name="colorOutline">#4A5160</item>
+        <item name="android:windowBackground">#0E1116</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="AppCard" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">#171B22</item>
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
 </resources>

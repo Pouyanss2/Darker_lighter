@@ -1,13 +1,12 @@
-# Darker Lite / دارکر لایت
+# Darker Lite 1.1 / دارکر لایت
 
-## Build (no PC power needed)
-1. Create a free GitHub account and a new repository, upload this whole folder.
-2. Open the Actions tab, run "Build APK", then download the artifact DarkerLite-APK (app-debug.apk).
-3. Install the APK on your phone.
-
-Or open the folder in Android Studio and press Run.
+## Build
+GitHub: upload this folder to a repository -> Actions -> "Build APK" -> download DarkerLite-APK.
+Or open in Android Studio and press Run.
 
 ## Permissions
-- Dimming overlay: allow "Display over other apps" (inside the app).
-- True dark mode / Extra dim: run once from a PC
+- Overlay: the app opens the exact permission page for you.
+- True dark mode / Extra dim (one time, from a PC):
   adb shell pm grant com.example.darkerlite android.permission.WRITE_SECURE_SETTINGS
+
+If the app ever crashes, it now shows the error text on screen - copy it and send it.
