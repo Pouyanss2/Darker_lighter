@@ -53,7 +53,6 @@
     <string name="dialog_later">بعداً</string>
     <string name="notif_title">لایهٔ کم‌نور فعال است</string>
     <string name="notif_stop">خاموش</string>
-    <string name="tile_label">حالت تاریک</string>
     <string name="app_tagline">صفحهٔ نرم. شب‌های آرام.</string>
     <string name="percent">%1$d٪</string>
     <string name="dim_toggle_on">روشن کردن نوار روشنایی</string>
@@ -73,5 +72,12 @@
     <string name="dust_sub">ذرات سفید نرم در پس‌زمینه</string>
     <string name="boot_title">شروع با روشن شدن گوشی</string>
     <string name="boot_sub">بعد از ری‌استارت نوار روشنایی دوباره فعال می‌شود</string>
-    <string name="about">دارکر لایت ۱.۲</string>
+    <string name="tile_label">دارکر لایت</string>
+    <string name="tile_dim">نوار روشنایی</string>
+    <string name="tile_invert">معکوس رنگ</string>
+    <string name="tile_extra">کم‌نور اضافه</string>
+    <string name="tile_red">قرمز شب</string>
+    <string name="tiles_title">دکمه‌های کنترل‌سنتر</string>
+    <string name="tiles_help">کنترل‌سنتر را باز کنید، دکمهٔ ویرایش (مداد) را بزنید و در بخش «تغییر وضعیت‌های برنامه‌ها» این دکمه‌ها را اضافه کنید: نوار روشنایی، معکوس رنگ، کم‌نور اضافه، قرمز شب و دارکر لایت. نگه‌داشتن روی هر دکمه برنامه را باز می‌کند.</string>
+    <string name="about">دارکر لایت ۱.۳</string>
 </resources>

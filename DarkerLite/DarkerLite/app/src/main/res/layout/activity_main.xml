@@ -89,6 +89,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnPower"
+                            style="@style/AppButtonFilled"
                             android:layout_width="match_parent"
                             android:layout_height="64dp"
                             android:layout_marginTop="16dp"
@@ -126,7 +127,7 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnMinus"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/AppRoundButton"
                                 android:layout_width="56dp"
                                 android:layout_height="56dp"
                                 android:insetTop="0dp"
@@ -150,7 +151,7 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnPlus"
-                                style="@style/Widget.Material3.Button.TonalButton"
+                                style="@style/AppRoundButton"
                                 android:layout_width="56dp"
                                 android:layout_height="56dp"
                                 android:insetTop="0dp"
@@ -164,6 +165,7 @@
                         </LinearLayout>
 
                         <com.google.android.material.slider.Slider
+                            style="@style/AppSlider"
                             android:id="@+id/sliderDim"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -177,35 +179,35 @@
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipNight"
-                                style="@style/Widget.Material3.Chip.Assist"
+                                style="@style/AppChip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/preset_night" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipReading"
-                                style="@style/Widget.Material3.Chip.Assist"
+                                style="@style/AppChip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/preset_reading" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipCinema"
-                                style="@style/Widget.Material3.Chip.Assist"
+                                style="@style/AppChip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/preset_cinema" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipDay"
-                                style="@style/Widget.Material3.Chip.Assist"
+                                style="@style/AppChip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/preset_day" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipSleep"
-                                style="@style/Widget.Material3.Chip.Assist"
+                                style="@style/AppChip"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/preset_sleep" />
@@ -214,7 +216,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnDimToggle"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/AppButtonOutline"
                             android:layout_width="match_parent"
                             android:layout_height="56dp"
                             android:layout_marginTop="10dp"
@@ -397,6 +399,7 @@
                             />
 
                         <com.google.android.material.slider.Slider
+                            style="@style/AppSlider"
                             android:id="@+id/sliderWarm"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -478,6 +481,7 @@
                             />
 
                         <com.google.android.material.slider.Slider
+                            style="@style/AppSlider"
                             android:id="@+id/sliderExtra"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -531,35 +535,35 @@
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipT0"
-                                style="@style/Widget.Material3.Chip.Filter"
+                                style="@style/AppChipFilter"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/timer_off" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipT15"
-                                style="@style/Widget.Material3.Chip.Filter"
+                                style="@style/AppChipFilter"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/timer_15" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipT30"
-                                style="@style/Widget.Material3.Chip.Filter"
+                                style="@style/AppChipFilter"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/timer_30" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipT60"
-                                style="@style/Widget.Material3.Chip.Filter"
+                                style="@style/AppChipFilter"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/timer_60" />
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipT120"
-                                style="@style/Widget.Material3.Chip.Filter"
+                                style="@style/AppChipFilter"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/timer_120" />
@@ -571,7 +575,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnReset"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/AppButtonOutline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -765,7 +769,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnOverlayPerm"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/AppButtonTonal"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/open_page" />
@@ -802,7 +806,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCopy"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            style="@style/AppButtonOutline"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/copy" />
@@ -839,7 +843,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnMiuiPerms"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/AppButtonTonal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
@@ -847,7 +851,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnAutostart"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/AppButtonTonal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="0dp"
@@ -855,12 +859,39 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnBattery"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/AppButtonTonal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="0dp"
                             android:text="@string/hyper_battery" />
 
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/AppCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <TextView
+                            style="@style/TextTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tiles_title" />
+
+                        <TextView
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="@string/tiles_help" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
