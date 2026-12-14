@@ -12,6 +12,7 @@ object Prefs {
     const val TIMER = "timer"
     const val BOOT = "boot"
     const val DUST = "dust"
+    const val AUTO = "auto"
 
     fun sp(c: Context): SharedPreferences =
         c.getSharedPreferences("darker_lite", Context.MODE_PRIVATE)

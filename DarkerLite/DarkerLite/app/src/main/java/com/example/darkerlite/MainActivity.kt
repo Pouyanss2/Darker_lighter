@@ -4,12 +4,17 @@ import android.Manifest
 import android.app.ActivityManager
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.CompoundButton
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,7 +37,10 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        if (::b.isInitialized) refresh()
+        if (::b.isInitialized) {
+            refresh()
+            DarkWidget.updateAll(this)
+        }
     }
 
     private fun timerMap(): Map<Int, Int> = mapOf(
@@ -53,9 +61,20 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        b.tvTitle.post {
+            val w = b.tvTitle.width.toFloat().coerceAtLeast(1f)
+            b.tvTitle.paint.shader = LinearGradient(
+                0f, 0f, w, 0f,
+                intArrayOf(0xFFFFFFFF.toInt(), 0xFF8E96A3.toInt()),
+                null, Shader.TileMode.CLAMP
+            )
+            b.tvTitle.invalidate()
+        }
+
         val tab = savedInstanceState?.getInt("tab", R.id.nav_home) ?: R.id.nav_home
         b.nav.selectedItemId = tab
         showPage(tab)
+        if (savedInstanceState == null) staggerIn(pageFor(tab))
         b.nav.setOnItemSelectedListener { item -> showPage(item.itemId); true }
 
         setupHome()
@@ -100,22 +119,41 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------- Pages ----------------
 
+    private fun pageFor(id: Int): View = when (id) {
+        R.id.nav_adjust -> b.pageAdjust
+        R.id.nav_settings -> b.pageSettings
+        else -> b.pageHome
+    }
+
     private fun showPage(id: Int) {
-        val pages = listOf(
-            b.pageHome to R.id.nav_home,
-            b.pageAdjust to R.id.nav_adjust,
-            b.pageSettings to R.id.nav_settings
-        )
-        for ((v, pid) in pages) {
-            if (pid == id) {
+        val target = pageFor(id)
+        for (v in listOf(b.pageHome, b.pageAdjust, b.pageSettings)) {
+            if (v === target) {
                 if (v.visibility != View.VISIBLE) {
-                    v.alpha = 0f
                     v.visibility = View.VISIBLE
-                    v.animate().alpha(1f).setDuration(220).start()
+                    staggerIn(v)
                 }
             } else {
                 v.visibility = View.GONE
             }
+        }
+    }
+
+    /** Cards slide up one after another. */
+    private fun staggerIn(page: View) {
+        val content = (page as? ViewGroup)?.getChildAt(0) as? ViewGroup ?: return
+        val shift = 18f * resources.displayMetrics.density
+        for (i in 0 until content.childCount) {
+            val c = content.getChildAt(i)
+            c.alpha = 0f
+            c.translationY = shift
+            c.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(i * 45L)
+                .setDuration(340)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
         }
     }
 
@@ -128,6 +166,8 @@ class MainActivity : AppCompatActivity() {
             }
             refresh()
         }
+
+        b.cardUnlock.setOnClickListener { openSetup() }
 
         b.btnDimToggle.setOnClickListener { toggleDimBar() }
         b.btnMinus.setOnClickListener { changeDim(-5) }
@@ -145,6 +185,12 @@ class MainActivity : AppCompatActivity() {
                 if (slider.value > 0 && !Settings.canDrawOverlays(this@MainActivity)) setOverlay(true)
             }
         })
+
+        b.switchAuto.setOnCheckedChangeListener { _, on ->
+            if (updating) return@setOnCheckedChangeListener
+            Prefs.putBool(this, Prefs.AUTO, on)
+        }
+        b.rowAuto.setOnClickListener { b.switchAuto.toggle() }
 
         b.chipNight.setOnClickListener { applyPreset(60, 35, false) }
         b.chipReading.setOnClickListener { applyPreset(25, 45, false) }
@@ -207,6 +253,7 @@ class MainActivity : AppCompatActivity() {
             Prefs.putInt(this, Prefs.WARM, 0)
             Prefs.putInt(this, Prefs.EXTRA, 50)
             Prefs.putBool(this, Prefs.RED, false)
+            Prefs.putBool(this, Prefs.AUTO, false)
             Prefs.putInt(this, Prefs.TIMER, 0)
             if (SystemSettings.canWrite(this) && SystemSettings.isExtraDim(this)) {
                 SystemSettings.setExtraDim(this, true, 50)
@@ -233,6 +280,7 @@ class MainActivity : AppCompatActivity() {
             Prefs.putBool(this, Prefs.BOOT, on)
         }
 
+        b.btnSetup.setOnClickListener { openSetup() }
         b.tvAdb.text = SystemSettings.adbCommand(this)
         b.btnOverlayPerm.setOnClickListener { pendingOverlay = false; Nav.overlay(this) }
         b.btnCopy.setOnClickListener {
@@ -246,6 +294,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ---------------- Logic ----------------
+
+    private fun openSetup() = startActivity(Intent(this, SetupActivity::class.java))
 
     private fun isOverlayOn() =
         Prefs.getBool(this, Prefs.OVERLAY_ON, false) && Settings.canDrawOverlays(this)
@@ -310,9 +360,7 @@ class MainActivity : AppCompatActivity() {
     private fun needAdb(btn: CompoundButton) {
         updating = true; btn.isChecked = false; updating = false
         Toast.makeText(this, R.string.need_adb, Toast.LENGTH_LONG).show()
-        b.nav.selectedItemId = R.id.nav_settings
-        showPage(R.id.nav_settings)
-        b.pageSettings.post { b.pageSettings.smoothScrollTo(0, b.cardPerm.top) }
+        openSetup()
     }
 
     @Suppress("DEPRECATION")
@@ -361,9 +409,11 @@ class MainActivity : AppCompatActivity() {
         b.switchInvert.isChecked = inv
         b.switchExtra.isChecked = ex
         b.switchRed.isChecked = Prefs.getBool(this, Prefs.RED, false)
+        b.switchAuto.isChecked = Prefs.getBool(this, Prefs.AUTO, false)
         b.switchDust.isChecked = Prefs.getBool(this, Prefs.DUST, true)
         b.switchBoot.isChecked = Prefs.getBool(this, Prefs.BOOT, false)
         b.dust.visibility = if (Prefs.getBool(this, Prefs.DUST, true)) View.VISIBLE else View.GONE
+        b.cardUnlock.visibility = if (SystemSettings.canWrite(this)) View.GONE else View.VISIBLE
 
         setSlider(b.sliderDim, Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 90))
         setSlider(b.sliderWarm, Prefs.getInt(this, Prefs.WARM, 0).coerceIn(0, 100))
@@ -378,9 +428,9 @@ class MainActivity : AppCompatActivity() {
         if (ov) parts += getString(R.string.feat_overlay)
         if (inv) parts += getString(R.string.feat_invert)
         if (ex) parts += getString(R.string.feat_extra)
+        b.btnPower.isOn = any
         b.tvStatus.setText(if (any) R.string.status_on else R.string.status_off)
         b.tvStatusSub.text = if (parts.isEmpty()) getString(R.string.status_none) else parts.joinToString(" \u00B7 ")
-        b.btnPower.setText(if (any) R.string.btn_turn_off else R.string.btn_turn_on)
         b.btnDimToggle.setText(if (ov) R.string.dim_toggle_off else R.string.dim_toggle_on)
 
         b.tvPermOverlay.setText(

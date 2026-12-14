@@ -56,4 +56,19 @@ object Nav {
         Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
         appDetails(c)
     )
+
+    fun devOptions(c: Context) = tryStart(
+        c,
+        Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
+        Intent(Settings.ACTION_DEVICE_INFO_SETTINGS),
+        Intent(Settings.ACTION_SETTINGS)
+    )
+
+    fun aboutPhone(c: Context) = tryStart(
+        c,
+        Intent(Settings.ACTION_DEVICE_INFO_SETTINGS),
+        Intent(Settings.ACTION_SETTINGS)
+    )
+
+    fun openUrl(c: Context, url: String) = tryStart(c, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 }

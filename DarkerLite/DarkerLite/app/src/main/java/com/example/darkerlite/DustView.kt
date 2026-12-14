@@ -4,13 +4,15 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** Soft white particles slowly floating upward behind the UI. */
+/** Soft white particles slowly floating upward, over a faint top glow. */
 class DustView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -26,6 +28,8 @@ class DustView @JvmOverloads constructor(
 
     private val particles = ArrayList<Particle>()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private val glowPaint = Paint()
+    private var glow: RadialGradient? = null
     private val d = resources.displayMetrics.density
     private var last = 0L
 
@@ -49,7 +53,13 @@ class DustView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         particles.clear()
-        if (w > 0 && h > 0) repeat(60) { particles.add(make(w, h, true)) }
+        if (w > 0 && h > 0) {
+            repeat(60) { particles.add(make(w, h, true)) }
+            glow = RadialGradient(
+                w * 0.5f, 0f, h * 0.6f,
+                0x2EFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP
+            )
+        }
     }
 
     override fun onAttachedToWindow() {
@@ -58,6 +68,11 @@ class DustView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        glow?.let {
+            glowPaint.shader = it
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), glowPaint)
+        }
+
         val now = SystemClock.uptimeMillis()
         val dt = if (last == 0L) 16L else minOf(now - last, 50L)
         last = now
