@@ -8,6 +8,10 @@ object Prefs {
     const val WARM = "warm"
     const val EXTRA = "extra"
     const val OVERLAY_ON = "overlay_on"
+    const val RED = "red"
+    const val TIMER = "timer"
+    const val BOOT = "boot"
+    const val DUST = "dust"
 
     fun sp(c: Context): SharedPreferences =
         c.getSharedPreferences("darker_lite", Context.MODE_PRIVATE)

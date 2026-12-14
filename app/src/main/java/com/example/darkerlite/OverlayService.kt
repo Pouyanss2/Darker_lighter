@@ -14,7 +14,9 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -38,6 +40,8 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     private var overlay: View? = null
     private lateinit var wm: WindowManager
+    private val handler = Handler(Looper.getMainLooper())
+    private val timerStop = Runnable { stopSelf() }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -50,6 +54,7 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             return
         }
         addOverlay()
+        scheduleTimer()
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(this)
         Prefs.putBool(this, Prefs.OVERLAY_ON, true)
     }
@@ -63,6 +68,7 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(timerStop)
         Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(this)
         overlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         overlay = null
@@ -71,7 +77,16 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     }
 
     override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
-        if (key == Prefs.DIM || key == Prefs.WARM) updateColor()
+        when (key) {
+            Prefs.DIM, Prefs.WARM, Prefs.RED -> updateColor()
+            Prefs.TIMER -> scheduleTimer()
+        }
+    }
+
+    private fun scheduleTimer() {
+        handler.removeCallbacks(timerStop)
+        val minutes = Prefs.getInt(this, Prefs.TIMER, 0)
+        if (minutes > 0) handler.postDelayed(timerStop, minutes * 60_000L)
     }
 
     private fun addOverlay() {
@@ -99,9 +114,14 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     private fun updateColor() {
         val dim = Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 90)
         val warm = Prefs.getInt(this, Prefs.WARM, 0).coerceIn(0, 100)
+        val red = Prefs.getBool(this, Prefs.RED, false)
         val dimColor = Color.argb(dim * 255 / 100, 0, 0, 0)
-        val warmColor = Color.argb(warm * 127 / 100, 255, 140, 30)
-        overlay?.background = LayerDrawable(arrayOf(ColorDrawable(warmColor), ColorDrawable(dimColor)))
+        val tintColor = if (red) {
+            Color.argb((110 + warm).coerceAtMost(255), 255, 20, 0)
+        } else {
+            Color.argb(warm * 127 / 100, 255, 140, 30)
+        }
+        overlay?.background = LayerDrawable(arrayOf(ColorDrawable(tintColor), ColorDrawable(dimColor)))
     }
 
     private fun goForeground() {

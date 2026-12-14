@@ -54,5 +54,24 @@
     <string name="notif_title">لایهٔ کم‌نور فعال است</string>
     <string name="notif_stop">خاموش</string>
     <string name="tile_label">حالت تاریک</string>
-    <string name="about">دارکر لایت ۱.۱</string>
+    <string name="app_tagline">صفحهٔ نرم. شب‌های آرام.</string>
+    <string name="percent">%1$d٪</string>
+    <string name="dim_toggle_on">روشن کردن نوار روشنایی</string>
+    <string name="dim_toggle_off">خاموش کردن نوار روشنایی</string>
+    <string name="preset_sleep">خواب</string>
+    <string name="red_title">حالت قرمز شب</string>
+    <string name="red_sub">رنگ قرمز برای تاریکی · ملایم‌تر برای چشم</string>
+    <string name="timer_title">خاموشی خودکار</string>
+    <string name="timer_sub">نوار روشنایی بعد از این مدت خاموش می‌شود:</string>
+    <string name="timer_off">خاموش</string>
+    <string name="timer_15">۱۵ دقیقه</string>
+    <string name="timer_30">۳۰ دقیقه</string>
+    <string name="timer_60">۱ ساعت</string>
+    <string name="timer_120">۲ ساعت</string>
+    <string name="appearance_title">ظاهر و راه‌اندازی</string>
+    <string name="dust_title">ذرات شناور</string>
+    <string name="dust_sub">ذرات سفید نرم در پس‌زمینه</string>
+    <string name="boot_title">شروع با روشن شدن گوشی</string>
+    <string name="boot_sub">بعد از ری‌استارت نوار روشنایی دوباره فعال می‌شود</string>
+    <string name="about">دارکر لایت ۱.۲</string>
 </resources>

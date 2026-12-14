@@ -35,6 +35,11 @@ class MainActivity : AppCompatActivity() {
         if (::b.isInitialized) refresh()
     }
 
+    private fun timerMap(): Map<Int, Int> = mapOf(
+        R.id.chipT0 to 0, R.id.chipT15 to 15, R.id.chipT30 to 30,
+        R.id.chipT60 to 60, R.id.chipT120 to 120
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         b = ActivityMainBinding.inflate(layoutInflater)
@@ -96,9 +101,22 @@ class MainActivity : AppCompatActivity() {
     // ---------------- Pages ----------------
 
     private fun showPage(id: Int) {
-        b.pageHome.visibility = if (id == R.id.nav_home) View.VISIBLE else View.GONE
-        b.pageAdjust.visibility = if (id == R.id.nav_adjust) View.VISIBLE else View.GONE
-        b.pageSettings.visibility = if (id == R.id.nav_settings) View.VISIBLE else View.GONE
+        val pages = listOf(
+            b.pageHome to R.id.nav_home,
+            b.pageAdjust to R.id.nav_adjust,
+            b.pageSettings to R.id.nav_settings
+        )
+        for ((v, pid) in pages) {
+            if (pid == id) {
+                if (v.visibility != View.VISIBLE) {
+                    v.alpha = 0f
+                    v.visibility = View.VISIBLE
+                    v.animate().alpha(1f).setDuration(220).start()
+                }
+            } else {
+                v.visibility = View.GONE
+            }
+        }
     }
 
     private fun setupHome() {
@@ -110,6 +128,10 @@ class MainActivity : AppCompatActivity() {
             }
             refresh()
         }
+
+        b.btnDimToggle.setOnClickListener { toggleDimBar() }
+        b.btnMinus.setOnClickListener { changeDim(-5) }
+        b.btnPlus.setOnClickListener { changeDim(5) }
 
         b.sliderDim.addOnChangeListener { _, v, fromUser ->
             if (!fromUser) return@addOnChangeListener
@@ -124,10 +146,11 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
-        b.chipNight.setOnClickListener { applyPreset(60, 35) }
-        b.chipReading.setOnClickListener { applyPreset(25, 45) }
-        b.chipCinema.setOnClickListener { applyPreset(75, 0) }
-        b.chipDay.setOnClickListener { applyPreset(10, 0) }
+        b.chipNight.setOnClickListener { applyPreset(60, 35, false) }
+        b.chipReading.setOnClickListener { applyPreset(25, 45, false) }
+        b.chipCinema.setOnClickListener { applyPreset(75, 0, false) }
+        b.chipDay.setOnClickListener { applyPreset(10, 0, false) }
+        b.chipSleep.setOnClickListener { applyPreset(80, 40, true) }
 
         b.cardOverlay.setOnClickListener { b.switchOverlay.toggle() }
         b.cardInvert.setOnClickListener { b.switchInvert.toggle() }
@@ -166,10 +189,25 @@ class MainActivity : AppCompatActivity() {
                 SystemSettings.setExtraDim(this, true, v.toInt())
             }
         }
+
+        b.cardRed.setOnClickListener { b.switchRed.toggle() }
+        b.switchRed.setOnCheckedChangeListener { _, on ->
+            if (updating) return@setOnCheckedChangeListener
+            Prefs.putBool(this, Prefs.RED, on)
+        }
+
+        b.groupTimer.setOnCheckedStateChangeListener { _, ids ->
+            if (updating) return@setOnCheckedStateChangeListener
+            val id = ids.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            Prefs.putInt(this, Prefs.TIMER, timerMap()[id] ?: 0)
+        }
+
         b.btnReset.setOnClickListener {
             Prefs.putInt(this, Prefs.DIM, 30)
             Prefs.putInt(this, Prefs.WARM, 0)
             Prefs.putInt(this, Prefs.EXTRA, 50)
+            Prefs.putBool(this, Prefs.RED, false)
+            Prefs.putInt(this, Prefs.TIMER, 0)
             if (SystemSettings.canWrite(this) && SystemSettings.isExtraDim(this)) {
                 SystemSettings.setExtraDim(this, true, 50)
             }
@@ -181,6 +219,18 @@ class MainActivity : AppCompatActivity() {
         b.toggleLang.check(if (currentLang() == "fa") R.id.btnLangFa else R.id.btnLangEn)
         b.toggleLang.addOnButtonCheckedListener { _, id, checked ->
             if (checked) setLang(if (id == R.id.btnLangFa) "fa" else "en")
+        }
+
+        b.rowDust.setOnClickListener { b.switchDust.toggle() }
+        b.switchDust.setOnCheckedChangeListener { _, on ->
+            if (updating) return@setOnCheckedChangeListener
+            Prefs.putBool(this, Prefs.DUST, on)
+            refresh()
+        }
+        b.rowBoot.setOnClickListener { b.switchBoot.toggle() }
+        b.switchBoot.setOnCheckedChangeListener { _, on ->
+            if (updating) return@setOnCheckedChangeListener
+            Prefs.putBool(this, Prefs.BOOT, on)
         }
 
         b.tvAdb.text = SystemSettings.adbCommand(this)
@@ -220,6 +270,23 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    private fun toggleDimBar() {
+        if (isOverlayOn()) {
+            setOverlay(false)
+        } else {
+            if (Prefs.getInt(this, Prefs.DIM, 30) == 0) Prefs.putInt(this, Prefs.DIM, 30)
+            setOverlay(true)
+        }
+        refresh()
+    }
+
+    private fun changeDim(delta: Int) {
+        val v = (Prefs.getInt(this, Prefs.DIM, 30) + delta).coerceIn(0, 90)
+        Prefs.putInt(this, Prefs.DIM, v)
+        if (v > 0 && !isOverlayOn() && Settings.canDrawOverlays(this)) setOverlay(true)
+        refresh()
+    }
+
     private fun turnOnBest() {
         if (SystemSettings.canWrite(this)) SystemSettings.setInversion(this, true) else setOverlay(true)
     }
@@ -232,9 +299,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun applyPreset(dim: Int, warm: Int) {
+    private fun applyPreset(dim: Int, warm: Int, red: Boolean) {
         Prefs.putInt(this, Prefs.DIM, dim)
         Prefs.putInt(this, Prefs.WARM, warm)
+        Prefs.putBool(this, Prefs.RED, red)
         if (!isOverlayOn()) setOverlay(true)
         refresh()
     }
@@ -292,10 +360,18 @@ class MainActivity : AppCompatActivity() {
         b.switchOverlay.isChecked = ov
         b.switchInvert.isChecked = inv
         b.switchExtra.isChecked = ex
+        b.switchRed.isChecked = Prefs.getBool(this, Prefs.RED, false)
+        b.switchDust.isChecked = Prefs.getBool(this, Prefs.DUST, true)
+        b.switchBoot.isChecked = Prefs.getBool(this, Prefs.BOOT, false)
+        b.dust.visibility = if (Prefs.getBool(this, Prefs.DUST, true)) View.VISIBLE else View.GONE
 
         setSlider(b.sliderDim, Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 90))
         setSlider(b.sliderWarm, Prefs.getInt(this, Prefs.WARM, 0).coerceIn(0, 100))
         setSlider(b.sliderExtra, Prefs.getInt(this, Prefs.EXTRA, 50).coerceIn(0, 100))
+
+        val t = Prefs.getInt(this, Prefs.TIMER, 0)
+        val chipId = timerMap().entries.firstOrNull { it.value == t }?.key ?: R.id.chipT0
+        if (b.groupTimer.checkedChipId != chipId) b.groupTimer.check(chipId)
 
         val any = ov || inv || ex
         val parts = mutableListOf<String>()
@@ -305,6 +381,7 @@ class MainActivity : AppCompatActivity() {
         b.tvStatus.setText(if (any) R.string.status_on else R.string.status_off)
         b.tvStatusSub.text = if (parts.isEmpty()) getString(R.string.status_none) else parts.joinToString(" \u00B7 ")
         b.btnPower.setText(if (any) R.string.btn_turn_off else R.string.btn_turn_on)
+        b.btnDimToggle.setText(if (ov) R.string.dim_toggle_off else R.string.dim_toggle_on)
 
         b.tvPermOverlay.setText(
             if (Settings.canDrawOverlays(this)) R.string.perm_overlay_ok else R.string.perm_overlay_missing
@@ -319,7 +396,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateLabels() {
-        b.tvDim.text = getString(R.string.dim_label, b.sliderDim.value.toInt())
+        b.tvDim.text = getString(R.string.percent, b.sliderDim.value.toInt())
         b.tvWarm.text = getString(R.string.warm_label, b.sliderWarm.value.toInt())
         b.tvExtra.text = getString(R.string.extra_label, b.sliderExtra.value.toInt())
     }
