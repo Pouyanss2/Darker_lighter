@@ -117,7 +117,7 @@ class PowerOrbView @JvmOverloads constructor(
         )
         sweep = SweepGradient(
             cx, cy,
-            intArrayOf(0x00FFFFFF, 0xFFFFFFFF.toInt()),
+            intArrayOf(0x007CEAF0, 0xFF7CEAF0.toInt()),
             floatArrayOf(0.25f, 1f)
         )
     }
@@ -150,7 +150,7 @@ class PowerOrbView @JvmOverloads constructor(
 
         // ring + comet
         ringPaint.shader = null
-        ringPaint.color = 0x33FFFFFF
+        ringPaint.color = 0x337CEAF0
         ringPaint.strokeWidth = 2.5f * d
         canvas.drawCircle(cx, cy, ringR, ringPaint)
         if (level > 0.01f) {
@@ -166,8 +166,8 @@ class PowerOrbView @JvmOverloads constructor(
         }
 
         // disc
-        val top = lerp(0xFF30343C.toInt(), 0xFFFFFFFF.toInt(), level)
-        val bottom = lerp(0xFF1A1D22.toInt(), 0xFFC5CBD6.toInt(), level)
+        val top = lerp(0xFF1A3948.toInt(), 0xFFBDF8FF.toInt(), level)
+        val bottom = lerp(0xFF0B202B.toInt(), 0xFF69DCEB.toInt(), level)
         discPaint.shader = LinearGradient(cx, cy - discR, cx, cy + discR, top, bottom, Shader.TileMode.CLAMP)
         canvas.drawCircle(cx, cy, discR, discPaint)
         edgePaint.strokeWidth = 1.5f * d
@@ -175,7 +175,7 @@ class PowerOrbView @JvmOverloads constructor(
 
         // power icon
         val ri = discR * 0.42f
-        iconPaint.color = lerp(0xFFEDEFF3.toInt(), 0xFF16181C.toInt(), level)
+        iconPaint.color = lerp(0xFFBDF8FF.toInt(), 0xFF07131B.toInt(), level)
         iconPaint.strokeWidth = discR * 0.11f
         rect.set(cx - ri, cy - ri, cx + ri, cy + ri)
         canvas.drawArc(rect, -50f, 280f, false, iconPaint)

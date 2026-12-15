@@ -59,7 +59,7 @@ class DialView @JvmOverloads constructor(
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
-        color = 0xFF2A2D33.toInt()
+        color = 0xFF1A303B.toInt()
     }
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -76,7 +76,7 @@ class DialView @JvmOverloads constructor(
         typeface = Typeface.create("sans-serif", Typeface.BOLD)
     }
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF9AA1AD.toInt()
+        color = 0xFF91AAB5.toInt()
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
@@ -97,7 +97,7 @@ class DialView @JvmOverloads constructor(
         super.onSizeChanged(w, h, oldw, oldh)
         sweepShader = SweepGradient(
             w / 2f, h / 2f,
-            intArrayOf(0xFF566070.toInt(), 0xFFFFFFFF.toInt()),
+            intArrayOf(0xFF26798A.toInt(), 0xFF9CF5FF.toInt()),
             floatArrayOf(0f, 0.75f)
         )
         rot.setRotate(135f, w / 2f, h / 2f)
@@ -123,7 +123,7 @@ class DialView @JvmOverloads constructor(
         for (i in 0..27) {
             val a = Math.toRadians(135.0 + 270.0 * i / 27.0)
             val frac = i / 27f * 100f
-            tick.color = if (frac <= shown + 0.5f) 0xCCFFFFFF.toInt() else 0x33FFFFFF
+            tick.color = if (frac <= shown + 0.5f) 0xFF9CF5FF.toInt() else 0x337CEAF0
             canvas.drawLine(
                 cx + r1 * cos(a).toFloat(), cy + r1 * sin(a).toFloat(),
                 cx + r2 * cos(a).toFloat(), cy + r2 * sin(a).toFloat(), tick
@@ -145,7 +145,7 @@ class DialView @JvmOverloads constructor(
         val ang = Math.toRadians((135f + sweep).toDouble())
         val tx = cx + r * cos(ang).toFloat()
         val ty = cy + r * sin(ang).toFloat()
-        thumb.color = 0x33FFFFFF
+        thumb.color = 0x337CEAF0
         canvas.drawCircle(tx, ty, 22f * d, thumb)
         thumb.color = Color.WHITE
         canvas.drawCircle(tx, ty, 12f * d, thumb)
