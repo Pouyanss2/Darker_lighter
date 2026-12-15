@@ -197,6 +197,7 @@ class MainActivity : AppCompatActivity() {
         b.chipCinema.setOnClickListener { applyPreset(75, 0, false) }
         b.chipDay.setOnClickListener { applyPreset(10, 0, false) }
         b.chipSleep.setOnClickListener { applyPreset(80, 40, true) }
+        b.chipBlack.setOnClickListener { applyPreset(100, 0, false) }
 
         b.cardOverlay.setOnClickListener { b.switchOverlay.toggle() }
         b.cardInvert.setOnClickListener { b.switchInvert.toggle() }
@@ -281,6 +282,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         b.btnSetup.setOnClickListener { openSetup() }
+        b.btnSysInvert.setOnClickListener { Nav.colorInversion(this) }
+        b.btnSysExtra.setOnClickListener { Nav.extraDimSettings(this) }
         b.tvAdb.text = SystemSettings.adbCommand(this)
         b.btnOverlayPerm.setOnClickListener { pendingOverlay = false; Nav.overlay(this) }
         b.btnCopy.setOnClickListener {
@@ -331,7 +334,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun changeDim(delta: Int) {
-        val v = (Prefs.getInt(this, Prefs.DIM, 30) + delta).coerceIn(0, 90)
+        val v = (Prefs.getInt(this, Prefs.DIM, 30) + delta).coerceIn(0, 100)
         Prefs.putInt(this, Prefs.DIM, v)
         if (v > 0 && !isOverlayOn() && Settings.canDrawOverlays(this)) setOverlay(true)
         refresh()
@@ -415,7 +418,7 @@ class MainActivity : AppCompatActivity() {
         b.dust.visibility = if (Prefs.getBool(this, Prefs.DUST, true)) View.VISIBLE else View.GONE
         b.cardUnlock.visibility = if (SystemSettings.canWrite(this)) View.GONE else View.VISIBLE
 
-        setSlider(b.sliderDim, Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 90))
+        setSlider(b.sliderDim, Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 100))
         setSlider(b.sliderWarm, Prefs.getInt(this, Prefs.WARM, 0).coerceIn(0, 100))
         setSlider(b.sliderExtra, Prefs.getInt(this, Prefs.EXTRA, 50).coerceIn(0, 100))
 

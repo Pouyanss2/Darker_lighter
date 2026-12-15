@@ -86,7 +86,7 @@ class DarkWidget : AppWidgetProvider() {
     }
 
     private fun bump(c: Context, delta: Int) {
-        val v = (Prefs.getInt(c, Prefs.DIM, 30) + delta).coerceIn(0, 90)
+        val v = (Prefs.getInt(c, Prefs.DIM, 30) + delta).coerceIn(0, 100)
         Prefs.putInt(c, Prefs.DIM, v)
         if (v > 0 && Settings.canDrawOverlays(c) && !Prefs.getBool(c, Prefs.OVERLAY_ON, false)) {
             Prefs.putBool(c, Prefs.OVERLAY_ON, true)

@@ -221,7 +221,7 @@
                             android:layout_height="wrap_content"
                             android:stepSize="1"
                             android:valueFrom="0"
-                            android:valueTo="90" />
+                            android:valueTo="100" />
 
                         <com.google.android.material.chip.ChipGroup
                             android:layout_width="match_parent"
@@ -261,6 +261,14 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/preset_sleep" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chipBlack"
+                                style="@style/AppChip"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/preset_black" />
+
 
                         </com.google.android.material.chip.ChipGroup>
 
@@ -1044,6 +1052,48 @@
 
                     </LinearLayout>
 
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/AppCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <TextView
+                            style="@style/TextTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/sys_title" />
+
+                        <TextView
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="@string/sys_help" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSysInvert"
+                            style="@style/AppButtonTonal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="@string/sys_invert" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSysExtra"
+                            style="@style/AppButtonTonal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/sys_extra" />
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView

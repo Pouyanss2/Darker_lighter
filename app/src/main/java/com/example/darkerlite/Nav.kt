@@ -71,4 +71,16 @@ object Nav {
     )
 
     fun openUrl(c: Context, url: String) = tryStart(c, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+
+    fun colorInversion(c: Context) = tryStart(
+        c,
+        Intent("android.settings.COLOR_INVERSION_SETTINGS"),
+        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+    )
+
+    fun extraDimSettings(c: Context) = tryStart(
+        c,
+        Intent("android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"),
+        Intent(Settings.ACTION_DISPLAY_SETTINGS)
+    )
 }

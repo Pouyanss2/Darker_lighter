@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
+import android.graphics.Point
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
@@ -128,7 +130,7 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     }
 
     private fun bump(delta: Int) {
-        val v = (Prefs.getInt(this, Prefs.DIM, 30) + delta).coerceIn(0, 90)
+        val v = (Prefs.getInt(this, Prefs.DIM, 30) + delta).coerceIn(0, 100)
         Prefs.putInt(this, Prefs.DIM, v)
     }
 
@@ -153,11 +155,23 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         if (minutes > 0) handler.postDelayed(timerStop, minutes * 60_000L)
     }
 
+    @Suppress("DEPRECATION")
+    private fun screenSize(): Pair<Int, Int> {
+        return if (Build.VERSION.SDK_INT >= 30) {
+            val bounds = wm.maximumWindowMetrics.bounds
+            Pair(bounds.width(), bounds.height())
+        } else {
+            val p = Point()
+            wm.defaultDisplay.getRealSize(p)
+            Pair(p.x, p.y)
+        }
+    }
+
     private fun addOverlay() {
         val v = View(this)
+        val (w, h) = screenSize()
         val lp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
+            w, h,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
@@ -166,18 +180,35 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             PixelFormat.TRANSLUCENT
         )
         lp.gravity = Gravity.TOP or Gravity.START
+        lp.x = 0
+        lp.y = 0
         if (Build.VERSION.SDK_INT >= 30) {
             lp.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            lp.fitInsetsTypes = 0
         }
         wm.addView(v, lp)
         overlay = v
         updateColor()
     }
 
+    private fun resizeOverlay() {
+        val v = overlay ?: return
+        val lp = v.layoutParams as? WindowManager.LayoutParams ?: return
+        val (w, h) = screenSize()
+        lp.width = w
+        lp.height = h
+        try { wm.updateViewLayout(v, lp) } catch (_: Exception) {}
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        resizeOverlay()
+    }
+
     private fun updateColor() {
-        val base = Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 90)
-        val dim = (base * autoFactor).toInt().coerceIn(0, 90)
+        val base = Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 100)
+        val dim = (base * autoFactor).toInt().coerceIn(0, 100)
         val warm = Prefs.getInt(this, Prefs.WARM, 0).coerceIn(0, 100)
         val red = Prefs.getBool(this, Prefs.RED, false)
         val dimColor = Color.argb(dim * 255 / 100, 0, 0, 0)
