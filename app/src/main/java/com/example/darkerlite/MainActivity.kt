@@ -24,6 +24,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.darkerlite.databinding.ActivityMainBinding
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 
@@ -70,6 +71,8 @@ class MainActivity : AppCompatActivity() {
             )
             b.tvTitle.invalidate()
         }
+
+        b.dialDim.caption = getString(R.string.dim_caption)
 
         val tab = savedInstanceState?.getInt("tab", R.id.nav_home) ?: R.id.nav_home
         b.nav.selectedItemId = tab
@@ -173,18 +176,13 @@ class MainActivity : AppCompatActivity() {
         b.btnMinus.setOnClickListener { changeDim(-5) }
         b.btnPlus.setOnClickListener { changeDim(5) }
 
-        b.sliderDim.addOnChangeListener { _, v, fromUser ->
-            if (!fromUser) return@addOnChangeListener
-            Prefs.putInt(this, Prefs.DIM, v.toInt())
-            updateLabels()
+        b.dialDim.onChange = { v, _ ->
+            Prefs.putInt(this, Prefs.DIM, v)
             if (v > 0 && !isOverlayOn() && Settings.canDrawOverlays(this)) setOverlay(true)
         }
-        b.sliderDim.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) {}
-            override fun onStopTrackingTouch(slider: Slider) {
-                if (slider.value > 0 && !Settings.canDrawOverlays(this@MainActivity)) setOverlay(true)
-            }
-        })
+        b.dialDim.onRelease = {
+            if (b.dialDim.value > 0 && !Settings.canDrawOverlays(this)) setOverlay(true)
+        }
 
         b.switchAuto.setOnCheckedChangeListener { _, on ->
             if (updating) return@setOnCheckedChangeListener
@@ -397,6 +395,10 @@ class MainActivity : AppCompatActivity() {
 
     // ---------------- UI refresh ----------------
 
+    private fun glowCard(card: MaterialCardView, on: Boolean) {
+        card.strokeColor = if (on) 0xB3FFFFFF.toInt() else 0x22FFFFFF
+    }
+
     private fun setSlider(s: Slider, v: Int) {
         val f = v.toFloat()
         if (s.value != f) s.value = f
@@ -412,13 +414,17 @@ class MainActivity : AppCompatActivity() {
         b.switchInvert.isChecked = inv
         b.switchExtra.isChecked = ex
         b.switchRed.isChecked = Prefs.getBool(this, Prefs.RED, false)
+        glowCard(b.cardOverlay, ov)
+        glowCard(b.cardInvert, inv)
+        glowCard(b.cardExtra, ex)
+        glowCard(b.cardRed, b.switchRed.isChecked)
         b.switchAuto.isChecked = Prefs.getBool(this, Prefs.AUTO, false)
         b.switchDust.isChecked = Prefs.getBool(this, Prefs.DUST, true)
         b.switchBoot.isChecked = Prefs.getBool(this, Prefs.BOOT, false)
         b.dust.visibility = if (Prefs.getBool(this, Prefs.DUST, true)) View.VISIBLE else View.GONE
         b.cardUnlock.visibility = if (SystemSettings.canWrite(this)) View.GONE else View.VISIBLE
 
-        setSlider(b.sliderDim, Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 100))
+        b.dialDim.value = Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 100)
         setSlider(b.sliderWarm, Prefs.getInt(this, Prefs.WARM, 0).coerceIn(0, 100))
         setSlider(b.sliderExtra, Prefs.getInt(this, Prefs.EXTRA, 50).coerceIn(0, 100))
 
@@ -449,7 +455,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateLabels() {
-        b.tvDim.text = getString(R.string.percent, b.sliderDim.value.toInt())
         b.tvWarm.text = getString(R.string.warm_label, b.sliderWarm.value.toInt())
         b.tvExtra.text = getString(R.string.extra_label, b.sliderExtra.value.toInt())
     }

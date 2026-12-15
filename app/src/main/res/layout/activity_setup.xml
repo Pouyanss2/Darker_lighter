@@ -46,7 +46,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -69,16 +68,13 @@
                             android:layout_marginTop="4dp" />
 
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
                     style="@style/AppCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    app:strokeColor="#80FFFFFF">
-
+                    android:layout_marginTop="12dp">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -89,29 +85,17 @@
                             style="@style/TextTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/sz_title" />
+                            android:text="@string/why_title"
+                            />
 
                         <TextView
                             style="@style/TextSub"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:text="@string/why_text"
                             android:layout_marginTop="6dp"
-                            android:text="@string/sz_help" />
+                            />
 
-                        <TextView
-                            android:id="@+id/tvShizukuState"
-                            style="@style/TextRowTitle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:textColor="?attr/colorPrimary" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnShizuku"
-                            style="@style/AppButtonFilled"
-                            android:layout_width="match_parent"
-                            android:layout_height="56dp"
-                            android:layout_marginTop="10dp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -120,7 +104,44 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
 
+                        <TextView
+                            style="@style/TextTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/root_title"
+                            />
+
+                        <TextView
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/root_help"
+                            android:layout_marginTop="6dp"
+                            />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRoot"
+                            style="@style/AppButtonFilled"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:text="@string/btn_root"
+                            android:layout_marginTop="10dp"
+                            />
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/AppCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -152,7 +173,6 @@
                             />
 
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
@@ -160,7 +180,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -192,7 +211,6 @@
                             />
 
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
@@ -200,7 +218,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -223,7 +240,6 @@
                             />
 
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
@@ -231,7 +247,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -250,68 +265,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/step4_intro"
-                            android:layout_marginTop="4dp"
-                            />
-
-                        <TextView
-                            style="@style/TextRowTitle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/methodA_title"
-                            android:layout_marginTop="14dp"
-                            />
-
-                        <TextView
-                            style="@style/TextSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/methodA_text"
-                            android:layout_marginTop="4dp"
-                            />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnGetShizuku"
-                            style="@style/AppButtonTonal"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/btn_get_shizuku"
-                            android:layout_marginTop="8dp"
-                            />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnGetAshell"
-                            style="@style/AppButtonTonal"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/btn_get_ashell"
-                            />
-
-                        <LinearLayout
-                            android:id="@+id/listShizuku"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginTop="16dp"
-                            android:background="#26FFFFFF" />
-
-                        <TextView
-                            style="@style/TextRowTitle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/methodB_title"
-                            android:layout_marginTop="14dp"
-                            />
-
-                        <TextView
-                            style="@style/TextSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/methodB_text"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             />
 
                         <com.google.android.material.button.MaterialButton
@@ -320,7 +274,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/btn_get_termux"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="10dp"
                             />
 
                         <LinearLayout
@@ -329,8 +283,15 @@
                             android:layout_height="wrap_content"
                             android:orientation="vertical" />
 
-                    </LinearLayout>
+                        <TextView
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/methodB_text"
+                            android:layout_marginTop="10dp"
+                            />
 
+                    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
@@ -338,7 +299,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -361,7 +321,6 @@
                             />
 
                     </LinearLayout>
-
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.button.MaterialButton
