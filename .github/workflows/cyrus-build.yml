@@ -1,39 +1,67 @@
-name: Build Cyrus SS2 APK
+name: Cyrus SS2 APK Builder
 
 on:
+  workflow_dispatch:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
     paths:
       - "CyrusSS2/**"
       - ".github/workflows/cyrus-build.yml"
-  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build Cyrus SS2
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: "17"
 
-      - name: Install Android SDK
-        run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
+          gradle-version: "8.9"
 
-      - name: Build Cyrus SS2
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Verify Project
+        run: |
+          test -f CyrusSS2/settings.gradle.kts
+          test -f CyrusSS2/build.gradle.kts
+          test -f CyrusSS2/app/build.gradle.kts
+          test -f CyrusSS2/app/src/main/AndroidManifest.xml
+
+      - name: Build APK
         working-directory: CyrusSS2
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon clean assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Prepare APK
+        run: |
+          mkdir -p output
+          cp CyrusSS2/app/build/outputs/apk/debug/app-debug.apk output/CyrusSS2.apk
+          sha256sum output/CyrusSS2.apk > output/SHA256.txt
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: CyrusSS2-APK
-          path: CyrusSS2/app/build/outputs/apk/debug/app-debug.apk
+          path: output/
+          if-no-files-found: error
+          retention-days: 30
