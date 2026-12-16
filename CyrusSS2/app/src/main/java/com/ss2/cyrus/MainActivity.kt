@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -166,7 +167,7 @@ private fun DustField(modifier: Modifier = Modifier) {
     val particles = remember { List(58) { DustParticle(Random.nextFloat(), Random.nextFloat(), Random.nextFloat() * 1.8f + .5f, Random.nextFloat() * .45f + .12f) } }
     Canvas(modifier) {
         particles.forEachIndexed { index, p ->
-            val drift = (phase * (0.12f + p.speed * .15f) + p.x * .7f) % 1f
+            val drift = (phase * (0.12f + p.radius * .15f) + p.x * .7f) % 1f
             val x = ((p.x + sin((phase * 6.28f + index) * .8f) * .012f) * size.width)
             val y = ((p.y - drift + 1f) % 1f) * size.height
             drawCircle(Color(0xFFE8D3A7).copy(alpha = p.alpha * (0.55f + .45f * sin(phase * 6.28f + index).absoluteValue)), p.radius.dp.toPx(), Offset(x, y))
