@@ -1,13 +1,15 @@
 package com.example.darkerlite
 
 import android.app.Activity
+import android.app.AppOpsManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Process
 import android.provider.Settings
 
-/** Opens the exact system page for each permission; falls back to the app info page. */
 object Nav {
     private fun tryStart(c: Context, vararg intents: Intent): Boolean {
         for (i in intents) {
@@ -29,6 +31,38 @@ object Nav {
         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${c.packageName}")),
         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION),
         appDetails(c)
+    )
+
+    fun usageAccess(c: Context) = tryStart(
+        c,
+        Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:${c.packageName}")),
+        Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
+        appDetails(c)
+    )
+
+    @Suppress("DEPRECATION")
+    fun hasUsageAccess(c: Context): Boolean = try {
+        val aom = c.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        val mode = if (Build.VERSION.SDK_INT >= 29) {
+            aom.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), c.packageName)
+        } else {
+            aom.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), c.packageName)
+        }
+        mode == AppOpsManager.MODE_ALLOWED
+    } catch (e: Exception) {
+        false
+    }
+
+    fun colorInversion(c: Context) = tryStart(
+        c,
+        Intent("android.settings.COLOR_INVERSION_SETTINGS"),
+        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+    )
+
+    fun extraDimSettings(c: Context) = tryStart(
+        c,
+        Intent("android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"),
+        Intent(Settings.ACTION_DISPLAY_SETTINGS)
     )
 
     fun miuiPermissions(c: Context) = tryStart(
@@ -55,32 +89,5 @@ object Nav {
             .putExtra("package_label", c.getString(R.string.app_name)),
         Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
         appDetails(c)
-    )
-
-    fun devOptions(c: Context) = tryStart(
-        c,
-        Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
-        Intent(Settings.ACTION_DEVICE_INFO_SETTINGS),
-        Intent(Settings.ACTION_SETTINGS)
-    )
-
-    fun aboutPhone(c: Context) = tryStart(
-        c,
-        Intent(Settings.ACTION_DEVICE_INFO_SETTINGS),
-        Intent(Settings.ACTION_SETTINGS)
-    )
-
-    fun openUrl(c: Context, url: String) = tryStart(c, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-
-    fun colorInversion(c: Context) = tryStart(
-        c,
-        Intent("android.settings.COLOR_INVERSION_SETTINGS"),
-        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-    )
-
-    fun extraDimSettings(c: Context) = tryStart(
-        c,
-        Intent("android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"),
-        Intent(Settings.ACTION_DISPLAY_SETTINGS)
     )
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_shield"
+        android:shortcutId="kill_vpn"
+        android:shortcutLongLabel="@string/shortcut_long"
+        android:shortcutShortLabel="@string/shortcut_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.example.darkerlite.KillActivity"
+            android:targetPackage="com.example.darkerlite" />
+    </shortcut>
+</shortcuts>

@@ -14,9 +14,14 @@ import android.util.AttributeSet
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
+import kotlin.math.PI
 import kotlin.math.min
+import kotlin.math.sin
 
-/** Hand-drawn "SS2" logo: written on stroke by stroke, glowing, with a moving shine. */
+/**
+ * The SS2 logo: written on stroke by stroke with a glowing pen tip, a moving shine,
+ * twinkling sparkles and a themed glow.
+ */
 class SignatureView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -28,12 +33,16 @@ class SignatureView @JvmOverloads constructor(
     private val lengths = ArrayList<Float>()
     private val seg = Path()
     private val m = Matrix()
+    private val pos = FloatArray(2)
+    private val starPath = Path()
 
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
+    private val tipPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val sparkPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF7A8190.toInt()
         textSize = 10f * resources.displayMetrics.scaledDensity
@@ -41,19 +50,22 @@ class SignatureView @JvmOverloads constructor(
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFC4CAD4.toInt() }
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val label = context.getString(R.string.signature_label)
     private var intro = 0f
     private var phase = 0f
     private var introAnim: ValueAnimator? = null
     private var shineAnim: ValueAnimator? = null
+    private var shaderIdx = -1
+    private var shader: LinearGradient? = null
 
-    private val shader = LinearGradient(
-        0f, 0f, 190f, 0f,
-        intArrayOf(0xFFAEB5C2.toInt(), 0xFFD5DAE3.toInt(), 0xFFFFFFFF.toInt(), 0xFFD5DAE3.toInt(), 0xFFAEB5C2.toInt()),
-        floatArrayOf(0f, 0.4f, 0.5f, 0.6f, 1f),
-        Shader.TileMode.CLAMP
+    // x, y, size, phase offset  (logo coordinates)
+    private val sparkles = floatArrayOf(
+        184f, 8f, 7f, 0f,
+        2f, 76f, 5f, 0.33f,
+        100f, 0f, 5.5f, 0.66f,
+        150f, 84f, 4f, 0.5f
     )
 
     init {
@@ -87,7 +99,7 @@ class SignatureView @JvmOverloads constructor(
         shineAnim?.cancel()
         intro = 0f
         introAnim = ValueAnimator.ofFloat(0f, 1.5f).apply {
-            duration = 2200
+            duration = 2400
             interpolator = DecelerateInterpolator(1.2f)
             addUpdateListener {
                 intro = it.animatedValue as Float
@@ -124,17 +136,42 @@ class SignatureView @JvmOverloads constructor(
         super.onDetachedFromWindow()
     }
 
+    private fun ensureShader() {
+        if (shaderIdx == Themes.index) return
+        shaderIdx = Themes.index
+        val t = Themes.current
+        val lo = Themes.lerp(t.accent2, 0xFFFFFFFF.toInt(), 0.55f)
+        val mid = Themes.lerp(t.accent, 0xFFFFFFFF.toInt(), 0.35f)
+        shader = LinearGradient(
+            0f, 0f, 190f, 0f,
+            intArrayOf(lo, mid, 0xFFFFFFFF.toInt(), mid, lo),
+            floatArrayOf(0f, 0.4f, 0.5f, 0.6f, 1f),
+            Shader.TileMode.CLAMP
+        )
+    }
+
+    private fun drawSparkle(canvas: Canvas, x: Float, y: Float, s: Float) {
+        starPath.reset()
+        starPath.moveTo(x, y - s)
+        starPath.quadTo(x, y, x + s, y)
+        starPath.quadTo(x, y, x, y + s)
+        starPath.quadTo(x, y, x - s, y)
+        starPath.quadTo(x, y, x, y - s)
+        starPath.close()
+        canvas.drawPath(starPath, sparkPaint)
+    }
+
     override fun onDraw(canvas: Canvas) {
+        ensureShader()
+        val th = Themes.current
         val w = width.toFloat()
         val h = height.toFloat()
 
-        // label
         canvas.drawText(label, w / 2f, 14f * d, textPaint)
 
-        // logo box
-        val logoTop = 26f * d
-        val logoH = h - logoTop - 22f * d
-        val scale = min(logoH / 84f, (w * 0.62f) / 190f)
+        val logoTop = 28f * d
+        val logoH = h - logoTop - 24f * d
+        val scale = min(logoH / 88f, (w * 0.62f) / 196f)
         val logoW = 190f * scale
         val left = (w - logoW) / 2f
 
@@ -143,12 +180,11 @@ class SignatureView @JvmOverloads constructor(
         canvas.scale(scale, scale)
 
         m.setTranslate(-200f + 600f * phase, 0f)
-        shader.setLocalMatrix(m)
+        shader?.setLocalMatrix(m)
         strokePaint.shader = shader
 
-        // glow passes (wide + faint first), then the crisp stroke
-        val widths = floatArrayOf(24f, 16f, 7f)
-        val alphas = intArrayOf(26, 52, 255)
+        val widths = floatArrayOf(26f, 17f, 7.5f)
+        val alphas = intArrayOf(30, 60, 255)
         for (pass in widths.indices) {
             strokePaint.strokeWidth = widths[pass]
             strokePaint.alpha = alphas[pass]
@@ -160,28 +196,49 @@ class SignatureView @JvmOverloads constructor(
                 canvas.drawPath(seg, strokePaint)
             }
         }
+
+        // glowing pen tip while a letter is still being written
+        for (i in letters.indices) {
+            val p = ((intro - i * 0.3f) / 0.9f).coerceIn(0f, 1f)
+            if (p > 0f && p < 1f) {
+                measures[i].getPosTan(lengths[i] * p, pos, null)
+                tipPaint.color = Themes.withAlpha(th.accent, 90)
+                canvas.drawCircle(pos[0], pos[1], 11f, tipPaint)
+                tipPaint.color = 0xFFFFFFFF.toInt()
+                canvas.drawCircle(pos[0], pos[1], 4.2f, tipPaint)
+            }
+        }
+
+        // twinkling sparkles once written
+        if (intro > 1.4f) {
+            var i = 0
+            while (i < sparkles.size) {
+                val tw = 0.5f + 0.5f * sin(2.0 * PI * (phase * 2f + sparkles[i + 3])).toFloat()
+                sparkPaint.color = Themes.lerp(0xFFFFFFFF.toInt(), th.accent, 0.4f)
+                sparkPaint.alpha = (60 + 195 * tw).toInt().coerceIn(0, 255)
+                drawSparkle(canvas, sparkles[i], sparkles[i + 1], sparkles[i + 2] * (0.6f + 0.6f * tw))
+                i += 4
+            }
+        }
         canvas.restore()
 
-        // decoration: fading lines with a small diamond
+        // fading lines with a diamond
         val y = h - 9f * d
         val half = w * 0.5f
         val gap = 14f * d
         val lineLen = w * 0.30f
-        linePaint.shader = LinearGradient(
-            half - gap - lineLen, y, half - gap, y,
-            0x00FFFFFF, 0x66FFFFFF, Shader.TileMode.CLAMP
-        )
+        val c1 = Themes.withAlpha(th.accent, 0x00)
+        val c2 = Themes.withAlpha(th.accent, 0x88)
+        linePaint.shader = LinearGradient(half - gap - lineLen, y, half - gap, y, c1, c2, Shader.TileMode.CLAMP)
         linePaint.strokeWidth = 1.2f * d
         canvas.drawLine(half - gap - lineLen, y, half - gap, y, linePaint)
-        linePaint.shader = LinearGradient(
-            half + gap, y, half + gap + lineLen, y,
-            0x66FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP
-        )
+        linePaint.shader = LinearGradient(half + gap, y, half + gap + lineLen, y, c2, c1, Shader.TileMode.CLAMP)
         canvas.drawLine(half + gap, y, half + gap + lineLen, y, linePaint)
 
         canvas.save()
         canvas.rotate(45f, half, y)
         val s = 3.2f * d
+        dotPaint.color = Themes.lerp(0xFFFFFFFF.toInt(), th.accent, 0.35f)
         canvas.drawRect(half - s, y - s, half + s, y + s, dotPaint)
         canvas.restore()
     }

@@ -10,15 +10,11 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
-import android.graphics.Point
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Point
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.LayerDrawable
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -29,9 +25,6 @@ import android.view.View
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import kotlin.math.abs
-import kotlin.math.ln
-import kotlin.math.max
 
 class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -54,27 +47,6 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     private val handler = Handler(Looper.getMainLooper())
     private val timerStop = Runnable { stopSelf() }
 
-    // light sensor (smart brightness)
-    private var sensorManager: SensorManager? = null
-    private var autoFactor = 1f
-    private var smoothedLux = -1f
-    private val lightListener = object : SensorEventListener {
-        override fun onSensorChanged(event: SensorEvent) {
-            val lux = event.values[0]
-            smoothedLux = if (smoothedLux < 0f) lux else smoothedLux * 0.8f + lux * 0.2f
-            val l = ln(max(smoothedLux, 1f))
-            val hi = ln(200f)
-            val lo = ln(5f)
-            val f = ((hi - l) / (hi - lo)).coerceIn(0.15f, 1f)
-            if (abs(f - autoFactor) > 0.02f) {
-                autoFactor = f
-                updateColor()
-            }
-        }
-
-        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-    }
-
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -87,7 +59,6 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
         addOverlay()
         scheduleTimer()
-        applyAutoMode()
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(this)
         Prefs.putBool(this, Prefs.OVERLAY_ON, true)
         DarkWidget.updateAll(this)
@@ -107,7 +78,6 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
 
     override fun onDestroy() {
         handler.removeCallbacks(timerStop)
-        try { sensorManager?.unregisterListener(lightListener) } catch (_: Exception) {}
         Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(this)
         overlay?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         overlay = null
@@ -125,28 +95,12 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
             }
             Prefs.WARM, Prefs.RED -> updateColor()
             Prefs.TIMER -> scheduleTimer()
-            Prefs.AUTO -> applyAutoMode()
         }
     }
 
     private fun bump(delta: Int) {
         val v = (Prefs.getInt(this, Prefs.DIM, 30) + delta).coerceIn(0, 100)
         Prefs.putInt(this, Prefs.DIM, v)
-    }
-
-    private fun applyAutoMode() {
-        try {
-            val sm = sensorManager ?: (getSystemService(SENSOR_SERVICE) as SensorManager).also { sensorManager = it }
-            sm.unregisterListener(lightListener)
-            autoFactor = 1f
-            smoothedLux = -1f
-            if (Prefs.getBool(this, Prefs.AUTO, false)) {
-                val s = sm.getDefaultSensor(Sensor.TYPE_LIGHT)
-                if (s != null) sm.registerListener(lightListener, s, SensorManager.SENSOR_DELAY_NORMAL)
-            }
-        } catch (_: Exception) {
-        }
-        updateColor()
     }
 
     private fun scheduleTimer() {
@@ -207,8 +161,7 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
     }
 
     private fun updateColor() {
-        val base = Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 100)
-        val dim = (base * autoFactor).toInt().coerceIn(0, 100)
+        val dim = Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 100)
         val warm = Prefs.getInt(this, Prefs.WARM, 0).coerceIn(0, 100)
         val red = Prefs.getBool(this, Prefs.RED, false)
         val dimColor = Color.argb(dim * 255 / 100, 0, 0, 0)
@@ -219,8 +172,6 @@ class OverlayService : Service(), SharedPreferences.OnSharedPreferenceChangeList
         }
         overlay?.background = LayerDrawable(arrayOf(ColorDrawable(tintColor), ColorDrawable(dimColor)))
     }
-
-    // ---------------- notification with controls ----------------
 
     private fun svc(action: String, code: Int): PendingIntent =
         PendingIntent.getService(

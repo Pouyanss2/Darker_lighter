@@ -1,21 +1,23 @@
 package com.example.darkerlite
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.app.ActivityManager
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.LinearGradient
 import android.graphics.Shader
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
-import android.widget.CompoundButton
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -25,17 +27,29 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.darkerlite.databinding.ActivityMainBinding
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var b: ActivityMainBinding
-    private var updating = false
+    lateinit var b: ActivityMainBinding
+    var updating = false
+
     private var pendingOverlay = false
+    private var currentPageId = -1
+    private lateinit var tool: ToolboxController
+    private lateinit var car: CarController
+    private val themeSwatches = ArrayList<View>()
+    private val navOrder = listOf(R.id.nav_home, R.id.nav_adjust, R.id.nav_car, R.id.nav_tools, R.id.nav_settings)
+    private val density get() = resources.displayMetrics.density
 
     private val notifPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private val consentLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+            if (r.resultCode == RESULT_OK) Prefs.putBool(this, Prefs.CONSENTED, true)
+            if (::b.isInitialized) refresh()
+        }
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         if (::b.isInitialized) {
@@ -49,6 +63,19 @@ class MainActivity : AppCompatActivity() {
         R.id.chipT60 to 60, R.id.chipT120 to 120
     )
 
+    private fun patternMap(): Map<Int, Int> = mapOf(
+        R.id.chipPDust to 0, R.id.chipPStars to 1, R.id.chipPWaves to 2, R.id.chipPNone to 3
+    )
+
+    private fun categoryPanels(): List<Pair<Int, View>> = listOf(
+        R.id.chipCatGeneral to b.panelGeneral,
+        R.id.chipCatDarker to b.panelDarker,
+        R.id.chipCatCar to b.panelCar,
+        R.id.chipCatToolbox to b.panelToolbox
+    )
+
+    private fun pages(): List<View> = listOf(b.pageHome, b.pageAdjust, b.pageCar, b.pageTools, b.pageSettings)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         b = ActivityMainBinding.inflate(layoutInflater)
@@ -58,20 +85,11 @@ class MainActivity : AppCompatActivity() {
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            v.setPadding(bars.left, bars.top, bars.right, 0)
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
 
-        b.tvTitle.post {
-            val w = b.tvTitle.width.toFloat().coerceAtLeast(1f)
-            b.tvTitle.paint.shader = LinearGradient(
-                0f, 0f, w, 0f,
-                intArrayOf(0xFFFFFFFF.toInt(), 0xFF8E96A3.toInt()),
-                null, Shader.TileMode.CLAMP
-            )
-            b.tvTitle.invalidate()
-        }
-
+        applyTitleGradient()
         b.dialDim.caption = getString(R.string.dim_caption)
 
         val tab = savedInstanceState?.getInt("tab", R.id.nav_home) ?: R.id.nav_home
@@ -80,19 +98,16 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) staggerIn(pageFor(tab))
         b.nav.setOnItemSelectedListener { item -> showPage(item.itemId); true }
 
+        tool = ToolboxController(this, b, consentLauncher)
+        car = CarController(this, b)
+
         setupHome()
         setupAdjust()
         setupSettings()
+        tool.setup()
+        car.setup()
 
-        if (!Settings.canDrawOverlays(this) && !Prefs.getBool(this, "asked", false)) {
-            Prefs.putBool(this, "asked", true)
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dialog_perm_title)
-                .setMessage(R.string.dialog_perm_msg)
-                .setPositiveButton(R.string.dialog_go) { _, _ -> Nav.overlay(this) }
-                .setNegativeButton(R.string.dialog_later, null)
-                .show()
-        }
+        PressEffect.attachAll(b.root)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -103,75 +118,168 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(prefListener)
+        tool.onStart()
     }
 
     override fun onStop() {
         Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(prefListener)
+        tool.onStop()
         super.onStop()
     }
 
     override fun onResume() {
         super.onResume()
-        reconcileOverlay()
+        if (Prefs.getBool(this, Prefs.OVERLAY_ON, false) && !isRunning(OverlayService::class.java)) {
+            Prefs.putBool(this, Prefs.OVERLAY_ON, false)
+        }
         if (pendingOverlay && Settings.canDrawOverlays(this)) {
             pendingOverlay = false
             setOverlay(true)
         }
+        tool.onResume()
+        car.onResume()
         refresh()
     }
 
-    // ---------------- Pages ----------------
+    override fun onPause() {
+        tool.onPause()
+        super.onPause()
+    }
+
+    // ---------------- title / theme ----------------
+
+    private fun applyTitleGradient() {
+        b.tvTitle.post {
+            val w = b.tvTitle.width.toFloat().coerceAtLeast(1f)
+            val th = Themes.current
+            b.tvTitle.paint.shader = LinearGradient(
+                0f, 0f, w, 0f,
+                intArrayOf(0xFFFFFFFF.toInt(), Themes.lerp(th.accent2, 0xFFFFFFFF.toInt(), 0.35f)),
+                null, Shader.TileMode.CLAMP
+            )
+            b.tvTitle.invalidate()
+        }
+    }
+
+    private fun applyThemeVisuals() {
+        applyTitleGradient()
+        refreshThemeCards()
+        b.dust.invalidate()
+        b.dialDim.invalidate()
+    }
+
+    private fun buildThemeCards() {
+        b.themeContainer.removeAllViews()
+        themeSwatches.clear()
+        val d = density
+        for (i in Themes.list.indices) {
+            val t = Themes.list[i]
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = (4 * d).toInt()
+                    marginEnd = (4 * d).toInt()
+                }
+            }
+            val sw = View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (76 * d).toInt())
+            }
+            val label = TextView(this).apply {
+                setText(t.nameRes)
+                textSize = 12f
+                setTextColor(0xFFB8BEC9.toInt())
+                gravity = Gravity.CENTER
+                setPadding(0, (6 * d).toInt(), 0, 0)
+            }
+            sw.setOnClickListener {
+                Themes.setTheme(this, i)
+                applyThemeVisuals()
+            }
+            PressEffect.attach(sw)
+            col.addView(sw)
+            col.addView(label)
+            b.themeContainer.addView(col)
+            themeSwatches.add(sw)
+        }
+        refreshThemeCards()
+    }
+
+    private fun refreshThemeCards() {
+        val d = density
+        for (i in themeSwatches.indices) {
+            val t = Themes.list[i]
+            val selected = i == Themes.index
+            themeSwatches[i].background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(t.top, t.accent2)
+            ).apply {
+                cornerRadius = 18 * d
+                setStroke(((if (selected) 3.5f else 1f) * d).toInt(), if (selected) t.accent else 0x44FFFFFF)
+            }
+        }
+    }
+
+    // ---------------- pages ----------------
 
     private fun pageFor(id: Int): View = when (id) {
         R.id.nav_adjust -> b.pageAdjust
+        R.id.nav_car -> b.pageCar
+        R.id.nav_tools -> b.pageTools
         R.id.nav_settings -> b.pageSettings
         else -> b.pageHome
     }
 
     private fun showPage(id: Int) {
         val target = pageFor(id)
-        for (v in listOf(b.pageHome, b.pageAdjust, b.pageSettings)) {
+        val newIdx = navOrder.indexOf(id)
+        val oldIdx = navOrder.indexOf(currentPageId)
+        val dir = if (oldIdx < 0 || newIdx >= oldIdx) 1f else -1f
+        val shift = 36f * density
+        for (v in pages()) {
             if (v === target) {
                 if (v.visibility != View.VISIBLE) {
+                    v.alpha = 0f
+                    v.translationX = dir * shift
                     v.visibility = View.VISIBLE
+                    v.animate().alpha(1f).translationX(0f)
+                        .setDuration(300).setInterpolator(DecelerateInterpolator(1.4f)).start()
                     staggerIn(v)
                 }
-            } else {
-                v.visibility = View.GONE
+            } else if (v.visibility == View.VISIBLE) {
+                v.animate().alpha(0f).translationX(-dir * shift * 0.6f).setDuration(170)
+                    .withEndAction {
+                        if (v !== pageFor(currentPageId)) v.visibility = View.GONE
+                        v.alpha = 1f
+                        v.translationX = 0f
+                    }.start()
             }
         }
+        currentPageId = id
     }
 
-    /** Cards slide up one after another. */
     private fun staggerIn(page: View) {
-        val content = (page as? ViewGroup)?.getChildAt(0) as? ViewGroup ?: return
-        val shift = 18f * resources.displayMetrics.density
+        val content: ViewGroup = if (page is ScrollView) {
+            page.getChildAt(0) as? ViewGroup ?: return
+        } else {
+            page as? ViewGroup ?: return
+        }
+        val shift = 18f * density
         for (i in 0 until content.childCount) {
             val c = content.getChildAt(i)
             c.alpha = 0f
             c.translationY = shift
-            c.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setStartDelay(i * 45L)
-                .setDuration(340)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
+            c.animate().alpha(1f).translationY(0f)
+                .setStartDelay(i * 45L).setDuration(360)
+                .setInterpolator(DecelerateInterpolator(1.3f)).start()
         }
     }
 
+    // ---------------- home ----------------
+
     private fun setupHome() {
         b.btnPower.setOnClickListener {
-            if (isOverlayOn() || SystemSettings.isInversion(this) || SystemSettings.isExtraDim(this)) {
-                turnAllOff()
-            } else {
-                turnOnBest()
-            }
-            refresh()
+            toggleDimBar()
         }
-
-        b.cardUnlock.setOnClickListener { openSetup() }
-
         b.btnDimToggle.setOnClickListener { toggleDimBar() }
         b.btnMinus.setOnClickListener { changeDim(-5) }
         b.btnPlus.setOnClickListener { changeDim(5) }
@@ -184,12 +292,6 @@ class MainActivity : AppCompatActivity() {
             if (b.dialDim.value > 0 && !Settings.canDrawOverlays(this)) setOverlay(true)
         }
 
-        b.switchAuto.setOnCheckedChangeListener { _, on ->
-            if (updating) return@setOnCheckedChangeListener
-            Prefs.putBool(this, Prefs.AUTO, on)
-        }
-        b.rowAuto.setOnClickListener { b.switchAuto.toggle() }
-
         b.chipNight.setOnClickListener { applyPreset(60, 35, false) }
         b.chipReading.setOnClickListener { applyPreset(25, 45, false) }
         b.chipCinema.setOnClickListener { applyPreset(75, 0, false) }
@@ -198,24 +300,9 @@ class MainActivity : AppCompatActivity() {
         b.chipBlack.setOnClickListener { applyPreset(100, 0, false) }
 
         b.cardOverlay.setOnClickListener { b.switchOverlay.toggle() }
-        b.cardInvert.setOnClickListener { b.switchInvert.toggle() }
-        b.cardExtra.setOnClickListener { b.switchExtra.toggle() }
-
         b.switchOverlay.setOnCheckedChangeListener { _, on ->
             if (updating) return@setOnCheckedChangeListener
             setOverlay(on)
-            refresh()
-        }
-        b.switchInvert.setOnCheckedChangeListener { btn, on ->
-            if (updating) return@setOnCheckedChangeListener
-            if (!SystemSettings.canWrite(this)) { needAdb(btn); return@setOnCheckedChangeListener }
-            SystemSettings.setInversion(this, on)
-            refresh()
-        }
-        b.switchExtra.setOnCheckedChangeListener { btn, on ->
-            if (updating) return@setOnCheckedChangeListener
-            if (!SystemSettings.canWrite(this)) { needAdb(btn); return@setOnCheckedChangeListener }
-            SystemSettings.setExtraDim(this, on, b.sliderExtra.value.toInt())
             refresh()
         }
     }
@@ -224,54 +311,53 @@ class MainActivity : AppCompatActivity() {
         b.sliderWarm.addOnChangeListener { _, v, fromUser ->
             if (!fromUser) return@addOnChangeListener
             Prefs.putInt(this, Prefs.WARM, v.toInt())
-            updateLabels()
         }
-        b.sliderExtra.addOnChangeListener { _, v, fromUser ->
-            if (!fromUser) return@addOnChangeListener
-            Prefs.putInt(this, Prefs.EXTRA, v.toInt())
-            updateLabels()
-            if (b.switchExtra.isChecked && SystemSettings.canWrite(this)) {
-                SystemSettings.setExtraDim(this, true, v.toInt())
-            }
-        }
-
         b.cardRed.setOnClickListener { b.switchRed.toggle() }
         b.switchRed.setOnCheckedChangeListener { _, on ->
             if (updating) return@setOnCheckedChangeListener
             Prefs.putBool(this, Prefs.RED, on)
         }
-
         b.groupTimer.setOnCheckedStateChangeListener { _, ids ->
             if (updating) return@setOnCheckedStateChangeListener
             val id = ids.firstOrNull() ?: return@setOnCheckedStateChangeListener
             Prefs.putInt(this, Prefs.TIMER, timerMap()[id] ?: 0)
         }
-
         b.btnReset.setOnClickListener {
             Prefs.putInt(this, Prefs.DIM, 30)
             Prefs.putInt(this, Prefs.WARM, 0)
-            Prefs.putInt(this, Prefs.EXTRA, 50)
             Prefs.putBool(this, Prefs.RED, false)
-            Prefs.putBool(this, Prefs.AUTO, false)
             Prefs.putInt(this, Prefs.TIMER, 0)
-            if (SystemSettings.canWrite(this) && SystemSettings.isExtraDim(this)) {
-                SystemSettings.setExtraDim(this, true, 50)
-            }
             refresh()
         }
     }
 
+    // ---------------- settings ----------------
+
     private fun setupSettings() {
+        b.groupCat.check(R.id.chipCatGeneral)
+        showCategory(R.id.chipCatGeneral)
+        b.groupCat.setOnCheckedStateChangeListener { _, ids ->
+            val id = ids.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            showCategory(id)
+        }
+
         b.toggleLang.check(if (currentLang() == "fa") R.id.btnLangFa else R.id.btnLangEn)
         b.toggleLang.addOnButtonCheckedListener { _, id, checked ->
             if (checked) setLang(if (id == R.id.btnLangFa) "fa" else "en")
         }
 
-        b.rowDust.setOnClickListener { b.switchDust.toggle() }
-        b.switchDust.setOnCheckedChangeListener { _, on ->
+        buildThemeCards()
+        b.groupPattern.setOnCheckedStateChangeListener { _, ids ->
+            if (updating) return@setOnCheckedStateChangeListener
+            val id = ids.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            Themes.setPattern(this, patternMap()[id] ?: 0)
+        }
+
+        b.rowSound.setOnClickListener { b.switchSound.toggle() }
+        b.switchSound.setOnCheckedChangeListener { _, on ->
             if (updating) return@setOnCheckedChangeListener
-            Prefs.putBool(this, Prefs.DUST, on)
-            refresh()
+            Prefs.putBool(this, Prefs.SOUND, on)
+            if (on) Sfx.play(this, Sfx.ON)
         }
         b.rowBoot.setOnClickListener { b.switchBoot.toggle() }
         b.switchBoot.setOnCheckedChangeListener { _, on ->
@@ -279,24 +365,39 @@ class MainActivity : AppCompatActivity() {
             Prefs.putBool(this, Prefs.BOOT, on)
         }
 
-        b.btnSetup.setOnClickListener { openSetup() }
+        b.btnOverlayPerm.setOnClickListener { pendingOverlay = false; Nav.overlay(this) }
         b.btnSysInvert.setOnClickListener { Nav.colorInversion(this) }
         b.btnSysExtra.setOnClickListener { Nav.extraDimSettings(this) }
-        b.tvAdb.text = SystemSettings.adbCommand(this)
-        b.btnOverlayPerm.setOnClickListener { pendingOverlay = false; Nav.overlay(this) }
-        b.btnCopy.setOnClickListener {
-            val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("adb", SystemSettings.adbCommand(this)))
-            Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
-        }
         b.btnMiuiPerms.setOnClickListener { Nav.miuiPermissions(this) }
         b.btnAutostart.setOnClickListener { Nav.autostart(this) }
         b.btnBattery.setOnClickListener { Nav.battery(this) }
     }
 
-    // ---------------- Logic ----------------
+    private fun showCategory(id: Int) {
+        for ((chipId, panel) in categoryPanels()) {
+            if (chipId == id) {
+                if (panel.visibility != View.VISIBLE) {
+                    panel.alpha = 0f
+                    panel.visibility = View.VISIBLE
+                    panel.animate().alpha(1f).setDuration(240).start()
+                }
+            } else {
+                panel.visibility = View.GONE
+            }
+        }
+    }
 
-    private fun openSetup() = startActivity(Intent(this, SetupActivity::class.java))
+    private fun currentLang(): String {
+        val l = AppCompatDelegate.getApplicationLocales()
+        return if (!l.isEmpty) (l.get(0)?.language ?: "en") else resources.configuration.locales[0].language
+    }
+
+    private fun setLang(lang: String) {
+        if (currentLang() == lang) return
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(lang))
+    }
+
+    // ---------------- dimming logic ----------------
 
     private fun isOverlayOn() =
         Prefs.getBool(this, Prefs.OVERLAY_ON, false) && Settings.canDrawOverlays(this)
@@ -312,9 +413,11 @@ class MainActivity : AppCompatActivity() {
                 return false
             }
             askNotificationPermission()
+            if (!Prefs.getBool(this, Prefs.OVERLAY_ON, false)) Sfx.play(this, Sfx.ON)
             Prefs.putBool(this, Prefs.OVERLAY_ON, true)
             OverlayService.start(this)
         } else {
+            if (Prefs.getBool(this, Prefs.OVERLAY_ON, false)) Sfx.play(this, Sfx.OFF)
             Prefs.putBool(this, Prefs.OVERLAY_ON, false)
             OverlayService.stop(this)
         }
@@ -338,18 +441,6 @@ class MainActivity : AppCompatActivity() {
         refresh()
     }
 
-    private fun turnOnBest() {
-        if (SystemSettings.canWrite(this)) SystemSettings.setInversion(this, true) else setOverlay(true)
-    }
-
-    private fun turnAllOff() {
-        setOverlay(false)
-        if (SystemSettings.canWrite(this)) {
-            SystemSettings.setInversion(this, false)
-            SystemSettings.setExtraDim(this, false, b.sliderExtra.value.toInt())
-        }
-    }
-
     private fun applyPreset(dim: Int, warm: Int, red: Boolean) {
         Prefs.putInt(this, Prefs.DIM, dim)
         Prefs.putInt(this, Prefs.WARM, warm)
@@ -358,45 +449,33 @@ class MainActivity : AppCompatActivity() {
         refresh()
     }
 
-    private fun needAdb(btn: CompoundButton) {
-        updating = true; btn.isChecked = false; updating = false
-        Toast.makeText(this, R.string.need_adb, Toast.LENGTH_LONG).show()
-        openSetup()
-    }
-
-    @Suppress("DEPRECATION")
-    private fun reconcileOverlay() {
-        try {
-            val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
-            val running = am.getRunningServices(100)
-                .any { it.service.className == OverlayService::class.java.name }
-            if (!running && Prefs.getBool(this, Prefs.OVERLAY_ON, false)) {
-                Prefs.putBool(this, Prefs.OVERLAY_ON, false)
-            }
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun askNotificationPermission() {
+    fun askNotificationPermission() {
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    private fun currentLang(): String {
-        val l = AppCompatDelegate.getApplicationLocales()
-        return if (!l.isEmpty) (l.get(0)?.language ?: "en") else resources.configuration.locales[0].language
+    @Suppress("DEPRECATION")
+    fun isRunning(cls: Class<*>): Boolean = try {
+        val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        am.getRunningServices(100).any { it.service.className == cls.name }
+    } catch (e: Exception) {
+        true
     }
 
-    private fun setLang(lang: String) {
-        if (currentLang() == lang) return
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(lang))
-    }
-
-    // ---------------- UI refresh ----------------
+    // ---------------- refresh ----------------
 
     private fun glowCard(card: MaterialCardView, on: Boolean) {
-        card.strokeColor = if (on) 0xB3FFFFFF.toInt() else 0x22FFFFFF
+        val prev = card.tag as? Boolean
+        if (prev == on) return
+        card.tag = on
+        val from = card.strokeColor
+        val to = if (on) Themes.withAlpha(Themes.current.accent, 0xB3) else 0x22FFFFFF
+        ValueAnimator.ofArgb(from, to).apply {
+            duration = 320
+            addUpdateListener { card.strokeColor = it.animatedValue as Int }
+            start()
+        }
     }
 
     private fun setSlider(s: Slider, v: Int) {
@@ -407,55 +486,41 @@ class MainActivity : AppCompatActivity() {
     private fun refresh() {
         updating = true
         val ov = isOverlayOn()
-        val inv = SystemSettings.isInversion(this)
-        val ex = SystemSettings.isExtraDim(this)
+        val dim = Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 100)
+        val warm = Prefs.getInt(this, Prefs.WARM, 0).coerceIn(0, 100)
 
+        b.dust.visibility = View.VISIBLE
         b.switchOverlay.isChecked = ov
-        b.switchInvert.isChecked = inv
-        b.switchExtra.isChecked = ex
         b.switchRed.isChecked = Prefs.getBool(this, Prefs.RED, false)
         glowCard(b.cardOverlay, ov)
-        glowCard(b.cardInvert, inv)
-        glowCard(b.cardExtra, ex)
         glowCard(b.cardRed, b.switchRed.isChecked)
-        b.switchAuto.isChecked = Prefs.getBool(this, Prefs.AUTO, false)
-        b.switchDust.isChecked = Prefs.getBool(this, Prefs.DUST, true)
-        b.switchBoot.isChecked = Prefs.getBool(this, Prefs.BOOT, false)
-        b.dust.visibility = if (Prefs.getBool(this, Prefs.DUST, true)) View.VISIBLE else View.GONE
-        b.cardUnlock.visibility = if (SystemSettings.canWrite(this)) View.GONE else View.VISIBLE
 
-        b.dialDim.value = Prefs.getInt(this, Prefs.DIM, 30).coerceIn(0, 100)
-        setSlider(b.sliderWarm, Prefs.getInt(this, Prefs.WARM, 0).coerceIn(0, 100))
-        setSlider(b.sliderExtra, Prefs.getInt(this, Prefs.EXTRA, 50).coerceIn(0, 100))
+        b.dialDim.value = dim
+        setSlider(b.sliderWarm, warm)
+        b.tvWarm.text = getString(R.string.warm_label, warm)
 
         val t = Prefs.getInt(this, Prefs.TIMER, 0)
         val chipId = timerMap().entries.firstOrNull { it.value == t }?.key ?: R.id.chipT0
         if (b.groupTimer.checkedChipId != chipId) b.groupTimer.check(chipId)
 
-        val any = ov || inv || ex
-        val parts = mutableListOf<String>()
-        if (ov) parts += getString(R.string.feat_overlay)
-        if (inv) parts += getString(R.string.feat_invert)
-        if (ex) parts += getString(R.string.feat_extra)
-        b.btnPower.isOn = any
-        b.tvStatus.setText(if (any) R.string.status_on else R.string.status_off)
-        b.tvStatusSub.text = if (parts.isEmpty()) getString(R.string.status_none) else parts.joinToString(" \u00B7 ")
+        b.btnPower.isOn = ov
+        b.tvStatus.setText(if (ov) R.string.status_on else R.string.status_off)
+        b.tvStatusSub.text = if (ov) getString(R.string.status_sub_on, dim, warm) else getString(R.string.status_sub_off)
         b.btnDimToggle.setText(if (ov) R.string.dim_toggle_off else R.string.dim_toggle_on)
 
-        b.tvPermOverlay.setText(
-            if (Settings.canDrawOverlays(this)) R.string.perm_overlay_ok else R.string.perm_overlay_missing
-        )
-        b.tvPermSecure.setText(
-            if (SystemSettings.canWrite(this)) R.string.perm_secure_ok else R.string.perm_secure_missing
-        )
-        b.btnOverlayPerm.isEnabled = !Settings.canDrawOverlays(this)
+        // settings: general
+        val pat = patternMap().entries.firstOrNull { it.value == Themes.pattern }?.key ?: R.id.chipPDust
+        if (b.groupPattern.checkedChipId != pat) b.groupPattern.check(pat)
+        b.switchSound.isChecked = Prefs.getBool(this, Prefs.SOUND, true)
+        b.switchBoot.isChecked = Prefs.getBool(this, Prefs.BOOT, false)
 
-        updateLabels()
+        // settings: darker
+        val canDraw = Settings.canDrawOverlays(this)
+        b.tvPermOverlay.setText(if (canDraw) R.string.perm_overlay_ok else R.string.perm_overlay_missing)
+        b.btnOverlayPerm.isEnabled = !canDraw
+
+        tool.refresh()
+        car.refresh()
         updating = false
-    }
-
-    private fun updateLabels() {
-        b.tvWarm.text = getString(R.string.warm_label, b.sliderWarm.value.toInt())
-        b.tvExtra.text = getString(R.string.extra_label, b.sliderExtra.value.toInt())
     }
 }

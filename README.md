@@ -1,12 +1,6 @@
-# Darker Lite 1.1 / دارکر لایت
+# Darker Lite 2.0 / دارکر لایت
 
-## Build
-GitHub: upload this folder to a repository -> Actions -> "Build APK" -> download DarkerLite-APK.
-Or open in Android Studio and press Run.
+Tabs: Home (dimming) · Adjust · Car mode · Toolbox (VPN quick-off) · Settings.
 
-## Permissions
-- Overlay: the app opens the exact permission page for you.
-- True dark mode / Extra dim (one time, from a PC):
-  adb shell pm grant com.example.darkerlite android.permission.WRITE_SECURE_SETTINGS
-
-If the app ever crashes, it now shows the error text on screen - copy it and send it.
+Build: upload this folder to GitHub -> Actions -> "Build APK" -> download DarkerLite-APK.
+Permissions are all granted from normal system pages (the app opens the right page for you).

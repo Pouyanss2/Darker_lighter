@@ -12,6 +12,7 @@ import kotlin.system.exitProcess
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        Themes.load(this)
         if (Build.VERSION.SDK_INT >= 28 && Application.getProcessName().endsWith(":crash")) return
         Thread.setDefaultUncaughtExceptionHandler { _, e ->
             try {
