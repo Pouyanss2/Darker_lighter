@@ -29,12 +29,32 @@ val fetchAssets by tasks.registering {
     doLast {
         download(fonts + "notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf", "font/nastaliq.ttf")
         download(fonts + "vazirmatn/Vazirmatn%5Bwght%5D.ttf", "font/vazir.ttf")
-        mapOf("tomb" to "Tomb_of_Cyrus", "persepolis" to "Persepolis", "cylinder" to "Cyrus_Cylinder",
-              "gate" to "Ishtar_Gate", "sardis" to "Sardis").forEach { (name, page) ->
-            val json = uri("https://en.wikipedia.org/w/api.php?action=query&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=1600&format=json&titles=$page").toURL().readText()
-            val src = Regex("\"source\":\"([^\"]+)\"").find(json)?.groupValues?.get(1) ?: error("No image for $page")
-            download(src.replace("\\/", "/"), "drawable-nodpi/$name.jpg")
+
+        val names = listOf("tomb", "persepolis", "cylinder", "gate", "sardis")
+        names.forEach { name ->
+            val folder = file("src/main/res/drawable-nodpi")
+            val jpg = file("$folder/$name.jpg")
+            val xml = file("$folder/$name.xml")
+
+            if (!jpg.exists() && !xml.exists()) {
+                folder.mkdirs()
+                xml.writeText("""
+                    <vector xmlns:android="http://schemas.android.com/apk/res/android"
+                        android:width="512dp"
+                        android:height="320dp"
+                        android:viewportWidth="512"
+                        android:viewportHeight="320">
+                        <path android:fillColor="#202B35"
+                            android:pathData="M0,0h512v320h-512z"/>
+                        <path android:fillColor="#B99A5B"
+                            android:pathData="M0,260 L100,210 L180,250 L260,170 L350,240 L430,190 L512,240 V320 H0 Z"/>
+                        <path android:fillColor="#D6BC83"
+                            android:pathData="M190,250 V145 H220 V250 Z M285,250 V145 H315 V250 Z M175,145 H330 V165 H175 Z M160,130 H345 V145 H160 Z"/>
+                    </vector>
+                """.trimIndent())
+            }
         }
+
     }
 }
 tasks.named("preBuild") { dependsOn(fetchAssets) }
