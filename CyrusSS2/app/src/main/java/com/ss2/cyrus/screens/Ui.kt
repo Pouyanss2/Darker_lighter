@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.*
 import kotlinx.coroutines.delay
 
 private val Gold = Color(0xFFD1A954)
-private val Lapis = Color(0xFF1D3A6E)
+private val Lapis = Color(0xFF2C2A28)
 
 /** Twelve-petal Achaemenid lotus, slowly turning. */
 @Composable
@@ -37,7 +37,7 @@ fun Lotus(modifier: Modifier) {
 fun Splash(onDone: () -> Unit) {
     var show by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { show = true; delay(1800); onDone() }
-    Box(Modifier.fillMaxSize().background(Color(0xFF101C3A)), Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF17171A)), Alignment.Center) {
         AnimatedVisibility(show, enter = fadeIn(tween(900)) + scaleIn(tween(900), initialScale = .6f)) {
             Lotus(Modifier.size(180.dp))
         }
@@ -57,7 +57,7 @@ fun TimelineCard(index: Int, title: String, year: Int, onClick: () -> Unit) {
             Box(Modifier.size(36.dp).background(Gold, CircleShape), Alignment.Center) { Text("${index + 1}", color = Lapis) }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).scale(scale).clip(RoundedCornerShape(20.dp))
-                .background(Brush.linearGradient(listOf(Lapis, Color(0xFF14284F))))
+                .background(Brush.linearGradient(listOf(Lapis, Color(0xFF1D1C1E))))
                 .clickable(source, LocalIndication.current, onClick = onClick).padding(18.dp)) {
                 Text(title, color = Color(0xFFF5EBD0), fontSize = 20.sp)
                 Text("$year", color = Gold)

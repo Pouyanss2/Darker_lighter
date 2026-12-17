@@ -19,11 +19,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import com.ss2.cyrus.audio.Player
 import com.ss2.cyrus.screens.*
 
-private val Gold = Color(0xFFD1A954)
-private val Night = Color(0xFF101C3A)
+private val Night = Color(0xFF17171A)
+private val Body = FontFamily(Font(R.font.vazir))
 private val Title = FontFamily(Font(R.font.nastaliq))
 
 class MainActivity : ComponentActivity() {
@@ -52,12 +54,12 @@ class MainActivity : ComponentActivity() {
             val dir = if (lang == 0) LayoutDirection.Rtl else LayoutDirection.Ltr
             CompositionLocalProvider(LocalLayoutDirection provides dir) {
                 MaterialTheme(darkColorScheme(primary = Gold, background = Night, surface = Night, onPrimary = Night)) {
-                    Scaffold(bottomBar = {
+                    GoldDust()
+                    ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily = Body, color = Color(0xFFF3ECDD))) {
+                    Scaffold(containerColor = Color.Transparent, bottomBar = {
                         Column {
-                            TextButton({ if (playing) player.pause() else playing = player.play() }, Modifier.fillMaxWidth()) {
-                                Text(if (playing) t("توقف موسیقی", "Pause music") else t("پخش موسیقی", "Play music"))
-                            }
-                            NavigationBar {
+                            Bubble(if (playing) t("توقف موسیقی", "Pause music") else t("پخش موسیقی", "Play music"), Modifier.align(Alignment.CenterHorizontally)) { if (playing) player.pause() else playing = player.play() }
+                            NavigationBar(Modifier.padding(10.dp).glass(32), containerColor = Color.Transparent) {
                                 listOf("⌂" to t("خانه", "Home"), "📖" to t("داستان", "Story"), "🗺" to t("فتوحات", "Conquests"), "🏛" to t("گنجینه", "Treasury"), "⚙" to t("تنظیمات", "Settings"))
                                     .forEachIndexed { i, item ->
                                         NavigationBarItem(tab == i, { go(i) }, { Text(item.first) }, label = { Text(item.second) })
@@ -68,7 +70,11 @@ class MainActivity : ComponentActivity() {
                         AnimatedContent(tab to read, transitionSpec = {
                             (fadeIn(tween(450)) + slideInVertically(tween(450)) { it / 8 }) togetherWith fadeOut(tween(200))
                         }, label = "page") { (page, chapter) ->
-                            Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+                            val scroll = rememberScrollState()
+                            val anchor = with(androidx.compose.ui.platform.LocalDensity.current) { 90.dp.roundToPx() }
+                            var target by remember { mutableIntStateOf(-1) }
+                            LaunchedEffect(target) { if (target >= 0) scroll.animateScrollTo(target) }
+                            Column(Modifier.padding(pad).fillMaxSize().verticalScroll(scroll).padding(20.dp),
                                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                 when (page) {
                                     0 -> {
@@ -81,47 +87,31 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                     1 -> {
-                                        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(t("جست‌وجو", "Search")) })
-                                        val c = chapters[chapter]
-                                        val hits = chapters.indices.filter { query.isNotBlank() && (chapters[it].title[lang] + (if (lang == 0) story[it] else chapters[it].body[1])).contains(query, true) }
-                                        hits.forEach { i -> TextButton({ open(i) }) { Text(chapters[i].title[lang]) } }
-                                        if (query.isNotBlank() && hits.isEmpty()) Text(t("چیزی پیدا نشد", "No results"))
-                                        val progress by animateFloatAsState((chapter + 1f) / chapters.size, tween(800), label = "progress")
-                                        LinearProgressIndicator({ progress }, Modifier.fillMaxWidth())
-                                        Text(c.title[lang], fontSize = 30.sp, lineHeight = 60.sp, color = Gold, fontFamily = Title)
-                                        Text(c.tag[lang], color = Gold)
-                                        Text(if (lang == 0) story[chapter] else c.body[1], fontSize = size.sp, lineHeight = (size * 1.8f).sp)
-                                        OutlinedButton({
-                                            saved = if ("$read" in saved) saved - "$read" else saved + "$read"
-                                            prefs.edit().putStringSet("saved", saved).apply()
-                                        }) { Text(if ("$read" in saved) t("برداشتن نشان", "Remove bookmark") else t("نشان کردن", "Bookmark")) }
-                                        var choice by remember(read) { mutableIntStateOf(-1) }
-                                        Text(c.question[lang])
-                                        c.options.forEachIndexed { i, o -> OutlinedButton({ choice = i }, Modifier.fillMaxWidth()) { Text(o[lang]) } }
-                                        if (choice >= 0) Text(if (choice == c.answer) t("درست بود!", "Correct!") else t("دوباره تلاش کن", "Try again"), color = Gold)
-                                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            Button({ open(read - 1) }, enabled = read > 0) { Text(t("قبلی", "Previous")) }
-                                            Button({ open(read + 1) }, enabled = read < chapters.lastIndex) { Text(t("بعدی", "Next")) }
-                                        }
-                                        if (saved.isNotEmpty()) Text(t("نشان‌شده‌ها", "Bookmarks"))
-                                        saved.forEach { s -> TextButton({ open(s.toInt()) }) { Text(chapters[s.toInt()].title[lang]) } }
-                                    }
-                                    2 -> {
-                                        val y = year.toInt()
-                                        Text(t("سال $y پیش از میلاد", "$y BC"), fontSize = 24.sp, color = Gold)
-                                        Slider(559f + 530f - year, { year = 559f + 530f - it }, valueRange = 530f..559f)
-                                        Text(t("نمای طرح‌واره، نه نقشهٔ دقیق", "Schematic view, not an exact map"))
-                                        val spots = listOf(Offset(.6f, .7f), Offset(.55f, .35f), Offset(.12f, .25f), Offset(.35f, .65f))
-                                        val radii = spots.indices.map { animateFloatAsState(if (year <= chapters[it].year) 34f else 0f, spring(dampingRatio = .4f), label = "spot") }
-                                        Canvas(Modifier.fillMaxWidth().height(220.dp)) {
-                                            spots.forEachIndexed { i, s ->
-                                                drawCircle(Gold, radii[i].value, Offset(s.x * this.size.width, s.y * this.size.height))
+                                        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(t("جست‌وجو در داستان", "Search")) })
+                                        chapters.forEachIndexed { i, c ->
+                                            val body = if (lang == 0) story[i] else c.body[1]
+                                            if (query.isBlank() || (c.title[lang] + body).contains(query, true)) {
+                                                val pic = listOf(R.drawable.persepolis, R.drawable.tomb, R.drawable.sardis, R.drawable.gate, R.drawable.tomb)[i]
+                                                Column(Modifier.onGloballyPositioned { if (page == 1 && i == chapter && i > 0 && target < 0) target = (it.positionInParent().y.toInt() - anchor / 4).coerceAtLeast(0) }.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                                    Text(c.title[lang], fontSize = 28.sp, lineHeight = 64.sp, color = Gold, fontFamily = Title)
+                                                    Text(c.tag[lang], color = Gold)
+                                                    Image(painterResource(pic), null, Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop)
+                                                    Text(body, fontSize = size.sp, lineHeight = (size * 2f).sp)
+                                                    Bubble(if ("$i" in saved) "★" else "☆ " + t("نشان کردن", "Bookmark")) {
+                                                        saved = if ("$i" in saved) saved - "$i" else saved + "$i"
+                                                        prefs.edit().putStringSet("saved", saved).apply()
+                                                    }
+                                                }
                                             }
                                         }
-                                        chapters.take(4).forEachIndexed { i, c ->
-                                            if (year <= c.year) TextButton({ open(i) }) { Text("${c.title[lang]} (${c.year})") }
+                                        chapters.take(3).forEachIndexed { n, c ->
+                                            var choice by remember { mutableIntStateOf(-1) }
+                                            Text(c.question[lang], color = Gold)
+                                            c.options.forEachIndexed { i, o -> Bubble(o[lang], Modifier.fillMaxWidth()) { choice = i } }
+                                            if (choice >= 0) Text(if (choice == c.answer) t("درست بود!", "Correct!") else t("دوباره تلاش کن", "Try again"))
                                         }
                                     }
+                                    2 -> ConquestMap(lang) { open(it) }
                                     3 -> {
                                         val web = LocalUriHandler.current
                                         Image(painterResource(R.drawable.tomb), null, Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Crop)
@@ -135,19 +125,26 @@ class MainActivity : ComponentActivity() {
                                                 Text(name + t(" (ویکی‌پدیای انگلیسی)", " (Wikipedia)"))
                                             }
                                         }
+                                        listOf(R.drawable.cylinder, R.drawable.gate, R.drawable.sardis).forEach { Image(painterResource(it), null, Modifier.fillMaxWidth().glass(), contentScale = ContentScale.FillWidth) }
                                         Text(t("عکس‌ها: ویکی‌انبار؛ فونت: Noto Nastaliq Urdu", "Photos: Wikimedia Commons; font: Noto Nastaliq Urdu"))
                                     }
                                     else -> {
-                                        Button({ lang = 1 - lang; prefs.edit().putInt("lang", lang).apply() }) { Text(t("English", "فارسی")) }
-                                        Text(t("بلندی صدا", "Volume"))
-                                        Slider(volume, { volume = it; prefs.edit().putFloat("vol", it).apply() })
-                                        Text(t("اندازهٔ متن داستان", "Story text size"))
-                                        Slider(size, { size = it; prefs.edit().putFloat("size", it).apply() }, valueRange = 14f..26f)
+                                        Bubble(t("English", "فارسی"), Modifier.fillMaxWidth()) { lang = 1 - lang; prefs.edit().putInt("lang", lang).apply() }
+                                        val colors = SliderDefaults.colors(thumbColor = Color(0xFFFFE6A3), activeTrackColor = Gold, inactiveTrackColor = Color.White.copy(.12f))
+                                        Column(Modifier.glass().padding(20.dp)) {
+                                            Text("🔊 " + t("بلندی صدا", "Volume") + "  ${(volume * 100).toInt()}%", color = Gold)
+                                            Slider(volume, { volume = it; prefs.edit().putFloat("vol", it).apply() }, colors = colors)
+                                        }
+                                        Column(Modifier.glass().padding(20.dp)) {
+                                            Text("🔤 " + t("اندازهٔ متن", "Text size") + "  ${size.toInt()}", color = Gold)
+                                            Slider(size, { size = it; prefs.edit().putFloat("size", it).apply() }, valueRange = 14f..26f, colors = colors)
+                                        }
                                         Text("SS2", color = Gold, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
                         }
+                    }
                     }
                     AnimatedVisibility(splash, enter = fadeIn(), exit = fadeOut(tween(600))) { Splash { splash = false } }
                 }

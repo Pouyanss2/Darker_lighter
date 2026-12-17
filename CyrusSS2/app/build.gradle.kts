@@ -15,24 +15,25 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.2")
 }
 
-val assets = mapOf(
-    "font/nastaliq.ttf" to "https://github.com/google/fonts/raw/main/ofl/notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf",
-    "drawable-nodpi/tomb.jpg" to "https://commons.wikimedia.org/wiki/Special:FilePath/Cyrus_the_Great_Tomb%2C_Pasargadae.jpg?width=1280",
-    "drawable-nodpi/persepolis.jpg" to "https://commons.wikimedia.org/wiki/Special:FilePath/Persepolis%2C_Iran%281%29.jpg?width=1280",
-)
+val fonts = "https://github.com/google/fonts/raw/main/ofl/"
+fun download(url: String, path: String) {
+    val out = file("src/main/res/$path")
+    if (out.exists()) return
+    out.parentFile.mkdirs()
+    val c = uri(url).toURL().openConnection()
+    c.setRequestProperty("User-Agent", "CyrusSS2/1.0")
+    val bytes = c.getInputStream().use { it.readBytes() }
+    out.writeBytes(bytes)
+}
 val fetchAssets by tasks.registering {
     doLast {
-        assets.forEach { (path, url) ->
-            val out = file("src/main/res/$path")
-            if (!out.exists()) {
-                out.parentFile.mkdirs()
-                val c = uri(url).toURL().openConnection()
-                c.setRequestProperty("User-Agent", "CyrusSS2/1.0")
-                val tmp = file("${layout.buildDirectory.get()}/${out.name}")
-                tmp.parentFile.mkdirs()
-                c.getInputStream().use { i -> tmp.outputStream().use { i.copyTo(it) } }
-                tmp.copyTo(out, overwrite = true)
-            }
+        download(fonts + "notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf", "font/nastaliq.ttf")
+        download(fonts + "vazirmatn/Vazirmatn%5Bwght%5D.ttf", "font/vazir.ttf")
+        mapOf("tomb" to "Tomb_of_Cyrus", "persepolis" to "Persepolis", "cylinder" to "Cyrus_Cylinder",
+              "gate" to "Ishtar_Gate", "sardis" to "Sardis").forEach { (name, page) ->
+            val json = uri("https://en.wikipedia.org/w/api.php?action=query&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=1600&format=json&titles=$page").toURL().readText()
+            val src = Regex("\"source\":\"([^\"]+)\"").find(json)?.groupValues?.get(1) ?: error("No image for $page")
+            download(src.replace("\\/", "/"), "drawable-nodpi/$name.jpg")
         }
     }
 }
