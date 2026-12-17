@@ -107,7 +107,7 @@
     <string name="car_invert_title">Flip direction</string>
     <string name="car_invert_sub">Use this if the dots move the wrong way</string>
     <string name="car_notif_title">Car mode is on</string>
-    <string name="car_notif_text">Dots follow the car's motion</string>
+    <string name="car_notif_text">Dots follow vehicle motion</string>
     <string name="car_notif_stop">Stop</string>
     <string name="tb_status_on">VPN is connected</string>
     <string name="tb_status_off">No VPN active</string>
