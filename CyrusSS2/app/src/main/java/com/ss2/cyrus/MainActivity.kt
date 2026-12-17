@@ -25,8 +25,6 @@ import com.ss2.cyrus.audio.Player
 import com.ss2.cyrus.screens.*
 
 private val Night = Color(0xFF17171A)
-private val Body = FontFamily(Font(R.font.vazir))
-private val Title = FontFamily(Font(R.font.nastaliq))
 
 class MainActivity : ComponentActivity() {
     private lateinit var player: Player
@@ -36,6 +34,7 @@ class MainActivity : ComponentActivity() {
         player = Player(this).apply { onStop = { playing = false } }
         val prefs = getSharedPreferences("cyrus", MODE_PRIVATE)
         setContent {
+            val titleFont = remember { titleStyle(this@MainActivity) }
             var splash by remember { mutableStateOf(true) }
             val history = remember { mutableStateListOf<Int>() }
             var lang by remember { mutableIntStateOf(prefs.getInt("lang", 0)) }
@@ -55,8 +54,8 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalLayoutDirection provides dir) {
                 MaterialTheme(darkColorScheme(primary = Gold, background = Night, surface = Night, onPrimary = Night)) {
                     GoldDust()
-                    ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily = Body, color = Color(0xFFF3ECDD))) {
-                    Scaffold(containerColor = Color.Transparent, bottomBar = {
+                    ProvideTextStyle(androidx.compose.ui.text.TextStyle(color = Color(0xFFF3ECDD))) {
+                    Scaffold(containerColor = Color.Transparent, contentColor = Color(0xFFF3ECDD), bottomBar = {
                         Column {
                             Bubble(if (playing) t("توقف موسیقی", "Pause music") else t("پخش موسیقی", "Play music"), Modifier.align(Alignment.CenterHorizontally)) { if (playing) player.pause() else playing = player.play() }
                             NavigationBar(Modifier.padding(10.dp).glass(32), containerColor = Color.Transparent) {
@@ -79,9 +78,9 @@ class MainActivity : ComponentActivity() {
                                 when (page) {
                                     0 -> {
                                         Lotus(Modifier.size(56.dp))
-                                        Text(t("کوروش بزرگ", "Cyrus the Great"), fontSize = 42.sp, lineHeight = 84.sp, color = Gold, fontFamily = Title)
+                                        Text(t("کوروش بزرگ", "Cyrus the Great"), fontSize = 42.sp, lineHeight = 84.sp, color = Gold, style = titleFont)
                                         Image(painterResource(R.drawable.tomb), null, Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Crop)
-                                        Button({ open(read) }) { Text(t("ادامهٔ داستان", "Continue reading")) }
+                                        Bubble(t("ادامهٔ داستان", "Continue reading")) { open(read) }
                                         chapters.forEachIndexed { i, c ->
                                             TimelineCard(i, c.title[lang], c.year) { open(i) }
                                         }
@@ -93,7 +92,7 @@ class MainActivity : ComponentActivity() {
                                             if (query.isBlank() || (c.title[lang] + body).contains(query, true)) {
                                                 val pic = listOf(R.drawable.persepolis, R.drawable.tomb, R.drawable.sardis, R.drawable.gate, R.drawable.tomb)[i]
                                                 Column(Modifier.onGloballyPositioned { if (page == 1 && i == chapter && i > 0 && target < 0) target = (it.positionInParent().y.toInt() - anchor / 4).coerceAtLeast(0) }.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                                    Text(c.title[lang], fontSize = 28.sp, lineHeight = 64.sp, color = Gold, fontFamily = Title)
+                                                    Text(c.title[lang], fontSize = 28.sp, lineHeight = 64.sp, color = Gold, style = titleFont)
                                                     Text(c.tag[lang], color = Gold)
                                                     Image(painterResource(pic), null, Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop)
                                                     Text(body, fontSize = size.sp, lineHeight = (size * 2f).sp)
@@ -121,12 +120,10 @@ class MainActivity : ComponentActivity() {
                                         listOf(t("کوروش بزرگ", "Cyrus the Great") to "Cyrus_the_Great",
                                             t("استوانهٔ کوروش", "Cyrus Cylinder") to "Cyrus_Cylinder",
                                             t("پاسارگاد", "Pasargadae") to "Pasargadae").forEach { (name, page) ->
-                                            Button({ web.openUri("https://en.wikipedia.org/wiki/$page") }, Modifier.fillMaxWidth()) {
-                                                Text(name + t(" (ویکی‌پدیای انگلیسی)", " (Wikipedia)"))
-                                            }
+                                            Bubble(name + t(" (ویکی‌پدیای انگلیسی)", " (Wikipedia)"), Modifier.fillMaxWidth()) { web.openUri("https://en.wikipedia.org/wiki/$page") }
                                         }
                                         listOf(R.drawable.cylinder, R.drawable.gate, R.drawable.sardis).forEach { Image(painterResource(it), null, Modifier.fillMaxWidth().glass(), contentScale = ContentScale.FillWidth) }
-                                        Text(t("عکس‌ها: ویکی‌انبار؛ فونت: Noto Nastaliq Urdu", "Photos: Wikimedia Commons; font: Noto Nastaliq Urdu"))
+                                        Text(t("تصویرها: نقاشی‌های ساده و اختصاصی برنامه", "Pictures: original illustrations"))
                                     }
                                     else -> {
                                         Bubble(t("English", "فارسی"), Modifier.fillMaxWidth()) { lang = 1 - lang; prefs.edit().putInt("lang", lang).apply() }

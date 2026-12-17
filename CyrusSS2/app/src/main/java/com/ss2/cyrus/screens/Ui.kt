@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.delay
 
-private val Gold = Color(0xFFD1A954)
+private val UiGold = Color(0xFFD1A954)
 private val Lapis = Color(0xFF2C2A28)
 
 /** Twelve-petal Achaemenid lotus, slowly turning. */
@@ -26,10 +26,10 @@ fun Lotus(modifier: Modifier) {
         val r = size.minDimension / 2
         repeat(12) { i ->
             rotate(angle + i * 30f) {
-                drawOval(Gold, center.copy(x = center.x - r * .11f, y = center.y - r), androidx.compose.ui.geometry.Size(r * .22f, r * .7f))
+                drawOval(UiGold, center.copy(x = center.x - r * .11f, y = center.y - r), androidx.compose.ui.geometry.Size(r * .22f, r * .7f))
             }
         }
-        drawCircle(Gold, r * .2f)
+        drawCircle(UiGold, r * .2f)
     }
 }
 
@@ -54,13 +54,13 @@ fun TimelineCard(index: Int, title: String, year: Int, onClick: () -> Unit) {
     val scale by animateFloatAsState(if (pressed) .95f else 1f, label = "press")
     AnimatedVisibility(visible, enter = fadeIn() + slideInVertically { it / 2 }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).background(Gold, CircleShape), Alignment.Center) { Text("${index + 1}", color = Lapis) }
+            Box(Modifier.size(36.dp).background(UiGold, CircleShape), Alignment.Center) { Text("${index + 1}", color = Lapis) }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).scale(scale).clip(RoundedCornerShape(20.dp))
                 .background(Brush.linearGradient(listOf(Lapis, Color(0xFF1D1C1E))))
                 .clickable(source, LocalIndication.current, onClick = onClick).padding(18.dp)) {
                 Text(title, color = Color(0xFFF5EBD0), fontSize = 20.sp)
-                Text("$year", color = Gold)
+                Text("$year", color = UiGold)
             }
         }
     }
