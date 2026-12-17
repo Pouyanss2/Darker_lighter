@@ -90,11 +90,11 @@ class MainActivity : ComponentActivity() {
                                         chapters.forEachIndexed { i, c ->
                                             val body = if (lang == 0) story[i] else c.body[1]
                                             if (query.isBlank() || (c.title[lang] + body).contains(query, true)) {
-                                                val pic = listOf(R.drawable.persepolis, R.drawable.tomb, R.drawable.sardis, R.drawable.gate, R.drawable.tomb)[i]
+                                                val pic = listOf(R.drawable.tomb, null, null, null, R.drawable.tomb_near)[i]
                                                 Column(Modifier.onGloballyPositioned { if (page == 1 && i == chapter && i > 0 && target < 0) target = (it.positionInParent().y.toInt() - anchor / 4).coerceAtLeast(0) }.glass().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                                     Text(c.title[lang], fontSize = 28.sp, lineHeight = 64.sp, color = Gold, style = titleFont)
                                                     Text(c.tag[lang], color = Gold)
-                                                    Image(painterResource(pic), null, Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop)
+                                                    if (pic != null) Image(painterResource(pic), null, Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop)
                                                     Text(body, fontSize = size.sp, lineHeight = (size * 2f).sp)
                                                     Bubble(if ("$i" in saved) "★" else "☆ " + t("نشان کردن", "Bookmark")) {
                                                         saved = if ("$i" in saved) saved - "$i" else saved + "$i"
@@ -113,17 +113,16 @@ class MainActivity : ComponentActivity() {
                                     2 -> ConquestMap(lang) { open(it) }
                                     3 -> {
                                         val web = LocalUriHandler.current
-                                        Image(painterResource(R.drawable.tomb), null, Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Crop)
-                                        Text(t("آرامگاه کوروش، پاسارگاد", "Tomb of Cyrus, Pasargadae"))
-                                        Image(painterResource(R.drawable.persepolis), null, Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Crop)
-                                        Text(t("تخت جمشید، ساختهٔ جانشینان کوروش", "Persepolis, built by his successors"))
+                                        Text(t("آرامگاه کوروش، پاسارگاد", "Tomb of Cyrus, Pasargadae"), color = Gold, fontSize = 22.sp)
+                                        Image(painterResource(R.drawable.tomb), null, Modifier.fillMaxWidth().glass(), contentScale = ContentScale.FillWidth)
+                                        Image(painterResource(R.drawable.tomb_front), null, Modifier.fillMaxWidth().glass(), contentScale = ContentScale.FillWidth)
+                                        Image(painterResource(R.drawable.tomb_near), null, Modifier.fillMaxWidth().glass(), contentScale = ContentScale.FillWidth)
                                         listOf(t("کوروش بزرگ", "Cyrus the Great") to "Cyrus_the_Great",
                                             t("استوانهٔ کوروش", "Cyrus Cylinder") to "Cyrus_Cylinder",
                                             t("پاسارگاد", "Pasargadae") to "Pasargadae").forEach { (name, page) ->
                                             Bubble(name + t(" (ویکی‌پدیای انگلیسی)", " (Wikipedia)"), Modifier.fillMaxWidth()) { web.openUri("https://en.wikipedia.org/wiki/$page") }
                                         }
-                                        listOf(R.drawable.cylinder, R.drawable.gate, R.drawable.sardis).forEach { Image(painterResource(it), null, Modifier.fillMaxWidth().glass(), contentScale = ContentScale.FillWidth) }
-                                        Text(t("تصویرها: نقاشی‌های ساده و اختصاصی برنامه", "Pictures: original illustrations"))
+                                                                                Text(t("عکس‌ها: ویکی‌انبار", "Photos: Wikimedia Commons"))
                                     }
                                     else -> {
                                         Bubble(t("English", "فارسی"), Modifier.fillMaxWidth()) { lang = 1 - lang; prefs.edit().putInt("lang", lang).apply() }
