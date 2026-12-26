@@ -150,6 +150,30 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".ClickerService"
+            android:exported="true"
+            android:label="@string/cl_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/clicker_service_config" />
+        </service>
+
+        <service
+            android:name=".ClickerTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_click"
+            android:label="@string/tile_clicker"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".DarkWidget"
             android:exported="true">

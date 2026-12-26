@@ -27,6 +27,17 @@ object Prefs {
     const val B_Y = "b_y"
     const val GUARD_ON = "guard_on"
     const val GUARDED = "guarded"
+    // auto clicker
+    const val CL_INTERVAL = "cl_interval"
+    const val CL_REPEAT = "cl_repeat"
+    const val CL_HOLD = "cl_hold"
+    const val CL_JITTER = "cl_jitter"
+    const val CL_TARGETS = "cl_targets"
+    const val CL_PANEL = "cl_panel"
+    const val CL_RUNNING = "cl_running"
+    const val CL_PX = "cl_px"
+    const val CL_PY = "cl_py"
+    const val CL_PROFILES = "cl_profiles"
     // car mode
     const val CAR_ON = "car_on"
     const val CAR_COLOR = "car_color"

@@ -38,6 +38,7 @@ class MainActivity : AppCompatActivity() {
     private var currentPageId = -1
     private lateinit var tool: ToolboxController
     private lateinit var car: CarController
+    private lateinit var clicker: ClickerController
     private val themeSwatches = ArrayList<View>()
     private val navOrder = listOf(R.id.nav_home, R.id.nav_adjust, R.id.nav_car, R.id.nav_tools, R.id.nav_settings)
     private val density get() = resources.displayMetrics.density
@@ -89,6 +90,9 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        // the floating nav card handles its own spacing; drop the bar's built-in inset padding
+        ViewCompat.setOnApplyWindowInsetsListener(b.nav) { _, insets -> insets }
+
         applyTitleGradient()
         b.dialDim.caption = getString(R.string.dim_caption)
 
@@ -100,12 +104,14 @@ class MainActivity : AppCompatActivity() {
 
         tool = ToolboxController(this, b, consentLauncher)
         car = CarController(this, b)
+        clicker = ClickerController(this, b)
 
         setupHome()
         setupAdjust()
         setupSettings()
         tool.setup()
         car.setup()
+        clicker.setup()
 
         PressEffect.attachAll(b.root)
     }
@@ -521,6 +527,7 @@ class MainActivity : AppCompatActivity() {
 
         tool.refresh()
         car.refresh()
+        clicker.refresh()
         updating = false
     }
 }

@@ -90,4 +90,8 @@ object Nav {
         Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
         appDetails(c)
     )
+
+    fun accessibility(c: Context) = tryStart(c, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+
+    fun appInfo(c: Context) = tryStart(c, appDetails(c))
 }

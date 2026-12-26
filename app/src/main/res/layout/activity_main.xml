@@ -1170,6 +1170,204 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/AppCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <TextView
+                            style="@style/TextTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/cl_title" />
+
+                        <TextView
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="@string/cl_help" />
+
+                        <TextView
+                            android:id="@+id/tvClickerStatus"
+                            style="@style/TextRowTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:textSize="14sp"
+                            android:textStyle="normal" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnClickerEnable"
+                            style="@style/AppButtonFilled"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/cl_btn_enable" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnClickerInfo"
+                            style="@style/AppButtonOutline"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="@string/cl_btn_info" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="14dp"
+                            android:background="#22FFFFFF" />
+
+                        <LinearLayout
+                            android:id="@+id/rowClickerPanel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="?attr/selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    style="@style/TextRowTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/cl_panel_title" />
+
+                                <TextView
+                                    style="@style/TextSub"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/cl_panel_sub" />
+                            </LinearLayout>
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/switchClickerPanel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvClTargets"
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:textColor="?attr/colorPrimary" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnClickerClear"
+                                style="@style/AppButtonOutline"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_weight="1"
+                                android:text="@string/cl_btn_clear" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnClickerProfiles"
+                                style="@style/AppButtonTonal"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="1"
+                                android:text="@string/cl_btn_profiles" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvClInterval"
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="?attr/colorPrimary" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderClInterval"
+                            style="@style/AppSlider"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:stepSize="10"
+                            android:valueFrom="30"
+                            android:valueTo="5000" />
+
+
+                        <TextView
+                            android:id="@+id/tvClHold"
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="?attr/colorPrimary" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderClHold"
+                            style="@style/AppSlider"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:stepSize="10"
+                            android:valueFrom="30"
+                            android:valueTo="1500" />
+
+
+                        <TextView
+                            android:id="@+id/tvClRepeat"
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="?attr/colorPrimary" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderClRepeat"
+                            style="@style/AppSlider"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:stepSize="1"
+                            android:valueFrom="0"
+                            android:valueTo="500" />
+
+
+                        <TextView
+                            android:id="@+id/tvClJitter"
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="?attr/colorPrimary" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sliderClJitter"
+                            style="@style/AppSlider"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:stepSize="1"
+                            android:valueFrom="0"
+                            android:valueTo="50" />
+
+                        <TextView
+                            style="@style/TextSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/cl_note" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <com.example.darkerlite.SignatureView
                     android:layout_width="match_parent"
                     android:layout_height="140dp"
@@ -2028,8 +2226,7 @@
                 app:itemIconTint="@color/nav_item"
                 app:itemTextColor="@color/nav_item"
                 app:labelVisibilityMode="selected"
-                app:menu="@menu/bottom_nav"
-                app:paddingBottomSystemWindowInsets="false" />
+                app:menu="@menu/bottom_nav" />
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </FrameLayout>
