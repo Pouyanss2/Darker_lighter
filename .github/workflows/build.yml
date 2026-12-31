@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, darker-lite-v2 ]
   workflow_dispatch:
 jobs:
   build:

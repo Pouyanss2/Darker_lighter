@@ -17,6 +17,8 @@ class ClickerIconView(context: Context, kind: Int) : View(context) {
         const val PLUS = 2
         const val MINUS = 3
         const val CLOSE = 4
+        const val GEAR = 5
+        const val CHEVRON = 6
     }
 
     var kind: Int = kind
@@ -67,6 +69,19 @@ class ClickerIconView(context: Context, kind: Int) : View(context) {
                 canvas.drawLine(cx, cy - r * 0.5f, cx, cy + r * 0.5f, stroke)
             }
             MINUS -> canvas.drawLine(cx - r * 0.5f, cy, cx + r * 0.5f, cy, stroke)
+            GEAR -> {
+                canvas.drawCircle(cx, cy, r * 0.28f, stroke)
+                for (i in 0 until 8) {
+                    val a = Math.toRadians(i * 45.0)
+                    val c = Math.cos(a).toFloat()
+                    val sn = Math.sin(a).toFloat()
+                    canvas.drawLine(cx + c * r * 0.5f, cy + sn * r * 0.5f, cx + c * r * 0.72f, cy + sn * r * 0.72f, stroke)
+                }
+            }
+            CHEVRON -> {
+                canvas.drawLine(cx - r * 0.4f, cy - r * 0.2f, cx, cy + r * 0.25f, stroke)
+                canvas.drawLine(cx, cy + r * 0.25f, cx + r * 0.4f, cy - r * 0.2f, stroke)
+            }
             CLOSE -> {
                 canvas.drawLine(cx - r * 0.42f, cy - r * 0.42f, cx + r * 0.42f, cy + r * 0.42f, stroke)
                 canvas.drawLine(cx + r * 0.42f, cy - r * 0.42f, cx - r * 0.42f, cy + r * 0.42f, stroke)

@@ -1220,12 +1220,6 @@
                             android:layout_marginTop="6dp"
                             android:text="@string/cl_btn_info" />
 
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginTop="14dp"
-                            android:background="#22FFFFFF" />
-
                         <LinearLayout
                             android:id="@+id/rowClickerPanel"
                             android:layout_width="match_parent"
@@ -1265,106 +1259,16 @@
                             style="@style/TextSub"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:textColor="?attr/colorPrimary" />
 
-                        <LinearLayout
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnClickerOpen"
+                            style="@style/AppButtonTonal"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="52dp"
                             android:layout_marginTop="6dp"
-                            android:orientation="horizontal">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnClickerClear"
-                                style="@style/AppButtonOutline"
-                                android:layout_width="0dp"
-                                android:layout_height="48dp"
-                                android:layout_weight="1"
-                                android:text="@string/cl_btn_clear" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnClickerProfiles"
-                                style="@style/AppButtonTonal"
-                                android:layout_width="0dp"
-                                android:layout_height="48dp"
-                                android:layout_marginStart="10dp"
-                                android:layout_weight="1"
-                                android:text="@string/cl_btn_profiles" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvClInterval"
-                            style="@style/TextSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="?attr/colorPrimary" />
-
-                        <com.google.android.material.slider.Slider
-                            android:id="@+id/sliderClInterval"
-                            style="@style/AppSlider"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:stepSize="10"
-                            android:valueFrom="30"
-                            android:valueTo="5000" />
-
-
-                        <TextView
-                            android:id="@+id/tvClHold"
-                            style="@style/TextSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="?attr/colorPrimary" />
-
-                        <com.google.android.material.slider.Slider
-                            android:id="@+id/sliderClHold"
-                            style="@style/AppSlider"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:stepSize="10"
-                            android:valueFrom="30"
-                            android:valueTo="1500" />
-
-
-                        <TextView
-                            android:id="@+id/tvClRepeat"
-                            style="@style/TextSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="?attr/colorPrimary" />
-
-                        <com.google.android.material.slider.Slider
-                            android:id="@+id/sliderClRepeat"
-                            style="@style/AppSlider"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:stepSize="1"
-                            android:valueFrom="0"
-                            android:valueTo="500" />
-
-
-                        <TextView
-                            android:id="@+id/tvClJitter"
-                            style="@style/TextSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="?attr/colorPrimary" />
-
-                        <com.google.android.material.slider.Slider
-                            android:id="@+id/sliderClJitter"
-                            style="@style/AppSlider"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:stepSize="1"
-                            android:valueFrom="0"
-                            android:valueTo="50" />
-
-                        <TextView
-                            style="@style/TextSub"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="@string/cl_note" />
+                            android:text="@string/cl_btn_open" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

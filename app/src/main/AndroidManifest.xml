@@ -48,6 +48,10 @@
         </activity>
 
         <activity
+            android:name=".ClickerActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".KillActivity"
             android:excludeFromRecents="true"
             android:exported="false"
